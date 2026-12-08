@@ -1,0 +1,44 @@
+name: APK Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Copier la dernière version de la page dans l'APK
+        run: cp web/index.html android/app/src/main/assets/www/index.html
+
+      - name: Compiler l'APK
+        run: gradle -p android assembleDebug --no-daemon
+
+      - name: Publier l'APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk TrainsNMSL.apk
+          gh release delete apk --yes --cleanup-tag || true
+          gh release create apk TrainsNMSL.apk \
+            --title "Trains NMSL – dernier APK (build ${{ github.run_number }})" \
+            --notes "Télécharger depuis le téléphone : https://github.com/${{ github.repository }}/releases/latest/download/TrainsNMSL.apk" \
+            --latest

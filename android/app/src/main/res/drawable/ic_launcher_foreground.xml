@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "T" jaune posé sur des rails, dans la zone sûre 66x66 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFCC1A" android:pathData="M33,30h42v10h-16v28h-10v-28h-16z" />
+    <path android:fillColor="#FFCC1A" android:pathData="M30,72h48v4h-48z" />
+    <path android:fillColor="#FFCC1A" android:pathData="M30,80h48v4h-48z" />
+    <path android:fillColor="#FFCC1A" android:pathData="M36,70h4v16h-4zM52,70h4v16h-4zM68,70h4v16h-4z" />
+</vector>

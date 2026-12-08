@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'fr.nmsl.trains'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'fr.nmsl.trains'
+        minSdk 24
+        targetSdk 35
+        // Compilation GitHub : numéro de build automatique ; compilation sur PC : 3
+        versionCode(System.getenv('GITHUB_RUN_NUMBER') ? 100 + System.getenv('GITHUB_RUN_NUMBER').toInteger() : 3)
+        versionName '1.2'
+    }
+
+    // Même clé de signature sur le PC et sur GitHub : chaque nouvel APK s'installe par-dessus l'ancien
+    signingConfigs {
+        nmsl {
+            storeFile rootProject.file('nmsl.keystore')
+            storePassword 'nmsltrains'
+            keyAlias 'nmsl'
+            keyPassword 'nmsltrains'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.nmsl
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.nmsl
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

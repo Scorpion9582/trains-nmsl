@@ -1,0 +1,107 @@
+package fr.nmsl.trains;
+
+import android.app.Activity;
+import android.content.Context;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Arrays;
+
+/**
+ * Met à jour la page de l'appli sans réinstaller l'APK.
+ * Au lancement, télécharge la dernière version publiée sur GitHub. Si elle est valide et différente,
+ * elle est enregistrée dans le stockage privé de l'appli et servie à la place de celle de l'APK.
+ * Sans réseau, ou si le téléchargement est invalide, la version précédente reste utilisée.
+ * Les données (localStorage) ne sont pas touchées : l'adresse de la page ne change pas.
+ */
+final class WebUpdater {
+
+    static final String UPDATE_URL =
+            "https://raw.githubusercontent.com/Scorpion9582/trains-nmsl/main/web/index.html";
+    private static final int MAX_BYTES = 4 * 1024 * 1024;
+
+    private WebUpdater() { }
+
+    /** Page téléchargée, ou null si aucune mise à jour n'a encore été installée. */
+    static File updatedPage(Context c) {
+        File f = new File(new File(c.getFilesDir(), "www"), "index.html");
+        return f.isFile() && f.length() > 0 ? f : null;
+    }
+
+    /** Lance la vérification en arrière-plan ; onUpdated est appelé sur le fil principal si une nouvelle version a été installée. */
+    static void check(final Activity activity, final Runnable onUpdated) {
+        new Thread(() -> {
+            try {
+                byte[] fresh = download();
+                if (!valid(fresh)) return;
+                byte[] current = currentPage(activity);
+                if (current != null && Arrays.equals(sha(fresh), sha(current))) return;
+                File dir = new File(activity.getFilesDir(), "www");
+                if (!dir.isDirectory() && !dir.mkdirs()) return;
+                File tmp = new File(dir, "index.html.tmp");
+                try (FileOutputStream os = new FileOutputStream(tmp)) { os.write(fresh); }
+                File dest = new File(dir, "index.html");
+                if (!tmp.renameTo(dest)) { tmp.delete(); return; }
+                if (onUpdated != null) activity.runOnUiThread(onUpdated);
+            } catch (Exception ignored) {
+                // Pas de réseau ou erreur : on garde la version actuelle.
+            }
+        }, "web-updater").start();
+    }
+
+    private static byte[] download() throws Exception {
+        HttpURLConnection con = (HttpURLConnection) new URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection();
+        con.setConnectTimeout(8000);
+        con.setReadTimeout(15000);
+        con.setUseCaches(false);
+        try {
+            if (con.getResponseCode() != 200) return null;
+            try (InputStream in = con.getInputStream()) { return readAll(in); }
+        } finally {
+            con.disconnect();
+        }
+    }
+
+    private static byte[] readAll(InputStream in) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) {
+            out.write(buf, 0, n);
+            if (out.size() > MAX_BYTES) return null;
+        }
+        return out.toByteArray();
+    }
+
+    /** Refuse tout ce qui ne ressemble pas à une page Trains NMSL complète. */
+    private static boolean valid(byte[] b) {
+        if (b == null || b.length < 20000) return false;
+        String s = new String(b, StandardCharsets.UTF_8);
+        return s.startsWith("<!DOCTYPE html>")
+                && s.contains("<title>Trains NMSL</title>")
+                && s.contains("AndroidBridge")
+                && s.trim().endsWith("</html>");
+    }
+
+    private static byte[] currentPage(Context c) {
+        try {
+            File f = updatedPage(c);
+            if (f != null) {
+                try (InputStream in = new java.io.FileInputStream(f)) { return readAll(in); }
+            }
+            try (InputStream in = c.getAssets().open("www/index.html")) { return readAll(in); }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] sha(byte[] b) throws Exception {
+        return MessageDigest.getInstance("SHA-256").digest(b);
+    }
+}
