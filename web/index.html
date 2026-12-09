@@ -14,7 +14,7 @@
    PICTURE: les deux billets du jour (conducteur / VIP) en tête, puis le tableau des départs
    COLOUR and TYPE: acier sombre, jaune signal pour conducteur, rouge pour VIP ; Barlow Condensed + Barlow
    LAYOUT: bande de tête pleine largeur, onglets, une colonne calme jusqu'à 1000px */
-:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0f1215);--card:light-dark(#fff,#191d22);--ink:light-dark(#14171c,#e9ecef);--mut:light-dark(#5d6670,#9aa4ae);--line:light-dark(#dfe2e6,#2a3037);--steel:#1a1f25;--sig:#ffcc1a;--red:#e0313f;--ok:#2f9e5b;--onsig:#14171c;--onred:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0f1215);--card:light-dark(#fff,#191d22);--ink:light-dark(#14171c,#e9ecef);--mut:light-dark(#5d6670,#9aa4ae);--line:light-dark(#dfe2e6,#2a3037);--steel:#1a1f25;--sig:#ffcc1a;--red:#e0313f;--ok:#2f9e5b;--onsig:#14171c;--onred:#fff;--danger:light-dark(#c62828,#ff6b6b)}
 :root[data-season=chandeleur]{--steel:#5a3412;--sig:#f4c56a;--red:#d9572b}
 :root[data-season=paques]{--steel:#2f5d50;--sig:#f7d95c;--red:#e98bb5;--onred:#14171c}
 :root[data-season=musique]{--steel:#2b1650;--sig:#ffd23f;--red:#ff4fa3}
@@ -28,7 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
-button.pri{background:var(--sig);border-color:var(--sig);color:var(--onsig)}button.dan{color:var(--red)}button.arm{background:var(--red);border-color:var(--red);color:#fff}
+button.pri{background:var(--sig);border-color:var(--sig);color:var(--onsig)}button.dan{color:var(--danger)}button.arm{background:#c62828;border-color:#c62828;color:#fff}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
 input,select,textarea{min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .scroll{overflow-x:auto}.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
@@ -141,8 +141,17 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
     <div class="row"><label>Ajouter un membre<input id="addname" maxlength="32" placeholder="Pseudo"></label><button id="addbtn">Ajouter</button><button id="shuffle">Mélanger l'ordre</button></div>
     <div class="msg" id="mmsg"></div>
   </div>
-  <div class="card scroll"><table class="stack" id="mtable"></table></div>
-    <details class="card" id="oldbox"><summary>Anciens membres</summary><table class="stack" id="oldtable"></table></details>
+  <style>
+  .mlist{display:grid}.mhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px 8px;border-bottom:1px solid var(--line)}
+  .mrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .mrow:last-child{border-bottom:0}.mrow .num{font:700 20px/1 "Barlow Condensed",sans-serif;color:var(--mut);text-align:right}
+  .mrow .nm{font-weight:600;overflow-wrap:anywhere;line-height:1.25}.mrow .meta{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .mrow .meta i{font-style:normal;display:inline-flex;align-items:center;gap:4px}.mrow .meta i::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sig)}.mrow .meta i.vp::before{background:var(--red)}
+  .mrow .acts{display:flex;gap:4px;flex-wrap:nowrap}.mrow .acts button{min-height:40px;padding:0 10px;font-size:14px}.mrow .acts .ic{width:40px;padding:0}
+  @media(max-width:600px){.mrow{grid-template-columns:34px minmax(0,1fr)}.mrow .acts{grid-column:2;margin-top:4px}}
+  </style>
+  <div class="card"><div class="mlist" id="mtable"></div></div>
+    <details class="card" id="oldbox"><summary>Anciens membres</summary><div class="mlist" id="oldtable"></div></details>
 </section>
 
 <section id="s-absences">
@@ -228,6 +237,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </section>
 </main>
 
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').tHead;c.dataset.l=h?.rows[0]?.cells[i]?.textContent||''}}).observe(document.documentElement,{childList:true,subtree:true})</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -383,12 +393,12 @@ function renderBoard(){
 function stats(){const t=today(),c={},v={};if(isDate(S.cfg.start)&&t>=S.cfg.start)for(const x of simulate(t)){[x.p[0],x.p[2]].forEach(i=>i&&(c[i]=(c[i]||0)+1));[x.p[1],x.p[3]].forEach(i=>i&&(v[i]=(v[i]||0)+1))}return{c,v}}
 function renderMembers(){
   const {c,v}=stats(),cur=sorted().filter(m=>!m.left),old=sorted().filter(m=>m.left);
-  $('#mtable').innerHTML=cur.length?'<thead><tr><th>#</th><th>Pseudo</th><th>Rang</th><th class="n">Conducteur</th><th class="n">VIP</th><th></th></tr></thead><tbody>'+cur.map((m,i)=>`<tr>
-    <td class="n">${i+1}</td><td><strong>${esc(m.name)}</strong></td><td>${esc(m.rank||'')}</td><td class="n">${c[m.id]||0}</td><td class="n">${v[m.id]||0}</td>
-    <td><div class="acts"><button class="mini" data-up="${esc(m.id)}" aria-label="Monter">↑</button><button class="mini" data-down="${esc(m.id)}" aria-label="Descendre">↓</button><button class="mini" data-hist="${esc(m.id)}">Historique</button><button class="mini dan" data-rm="${esc(m.id)}">Retirer</button></div></td></tr>`).join('')+'</tbody>'
-    :'<tbody><tr><td>Aucun membre. Importe ta liste ci-dessus.</td></tr></tbody>';
+  $('#mtable').innerHTML=cur.length?`<div class="mhead"><strong>${cur.length} membres</strong><span class="note">ordre de passage</span></div>`+cur.map((m,i)=>`<div class="mrow">
+    <div class="num">${i+1}</div><div><div class="nm">${esc(m.name)}</div><div class="meta"><i>conducteur ${c[m.id]||0}</i><i class="vp">VIP ${v[m.id]||0}</i>${m.rank?`<span>${esc(m.rank)}</span>`:''}</div></div>
+    <div class="acts"><button class="ic" data-up="${esc(m.id)}" aria-label="Monter ${esc(m.name)}">↑</button><button class="ic" data-down="${esc(m.id)}" aria-label="Descendre ${esc(m.name)}">↓</button><button data-hist="${esc(m.id)}">Historique</button><button class="dan" data-rm="${esc(m.id)}">Retirer</button></div></div>`).join('')
+    :'<p class="note">Aucun membre. Importe ta liste ci-dessus.</p>';
   $('#oldbox').style.display=old.length?'':'none';
-  $('#oldtable').innerHTML='<tbody>'+old.map(m=>`<tr><td>${esc(m.name)}</td><td>parti le ${esc(fr(m.left))}</td><td><div class="acts"><button class="mini" data-hist="${esc(m.id)}">Historique</button><button class="mini" data-back="${esc(m.id)}">Réintégrer</button></div></td></tr>`).join('')+'</tbody>';
+  $('#oldtable').innerHTML=old.map(m=>`<div class="mrow"><div class="num">–</div><div><div class="nm">${esc(m.name)}</div><div class="meta"><span>parti le ${esc(fr(m.left))}</span></div></div><div class="acts"><button data-hist="${esc(m.id)}">Historique</button><button data-back="${esc(m.id)}">Réintégrer</button></div></div>`).join('');
   const opt=cur.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
   $('#amem').innerHTML=opt;$('#icsmem').innerHTML=opt;
 }
@@ -714,7 +724,7 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
   const x=simulate(t).pop(),M=byId(),now=Date.now(),al=Math.max(0,+S.cfg.alarm||0);
   for(const r of rems(t,nm(x.p[0],M),nm(x.p[1],M),nm(x.p[2],M),nm(x.p[3],M))){const key=t+'-'+r.k+'-'+r.at;
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
-const PAGEV='2026-12-09.2';
+const PAGEV='2026-12-09.3';
 function renderApk(){const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
   el.innerHTML='Appli Android '+esc(AB.appVersion())+' · page '+PAGEV+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
 async function renderNotif(){renderApk();if(AB?.notificationStatus){const st=AB.notificationStatus();let txt,btn='';
