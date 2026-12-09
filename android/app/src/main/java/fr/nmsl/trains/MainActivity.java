@@ -20,6 +20,9 @@ import java.io.File;
 import java.io.FileInputStream;
 
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 
@@ -39,7 +42,16 @@ public class MainActivity extends Activity {
         NotificationHelper.ensureChannel(this);
 
         webView = new WebView(this);
+        webView.setBackgroundColor(0xFF1A1F25);
         setContentView(webView);
+        // Android 15 affiche l'appli sous la barre d'état et la barre de navigation : on décale le contenu
+        ViewCompat.setOnApplyWindowInsetsListener(webView, (v, insets) -> {
+            Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout()
+                    | WindowInsetsCompat.Type.ime());
+            v.setPadding(b.left, b.top, b.right, b.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))

@@ -558,7 +558,7 @@ $('#bkp').addEventListener('click',()=>save('sauvegarde-trains-nmsl-'+today()+'.
 $('#rst').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw 0;const o=JSON.parse(await f.text());
   if(!o||!Array.isArray(o.members)||typeof o.cfg!=='object')throw 0;
   const okT=s=>/^\d{2}:\d{2}$/.test(s||'');if(oldDefaults(o.cfg)){o.cfg.time1='';o.cfg.time2=''}
-  S.cfg={...DEF,start:isDate(o.cfg.start)?o.cfg.start:'',time1:okT(o.cfg.time1)?o.cfg.time1:okT(o.cfg.time)?o.cfg.time:'',time2:okT(o.cfg.time2)?o.cfg.time2:okT(o.cfg.time)?o.cfg.time:'',remind:okT(o.cfg.remind)?o.cfg.remind:'18:00',alarm:+o.cfg.alarm||0,theme:(THEMES[o.cfg.theme]||['custom','auto'].includes(o.cfg.theme))?o.cfg.theme:'auto',appTheme:(THEMES[o.cfg.appTheme]||o.cfg.appTheme==='auto')?o.cfg.appTheme:'auto',custom:okTheme(o.cfg.custom),keep:[182,365,730].includes(+o.cfg.keep)?+o.cfg.keep:365,ckpt:okCk(o.cfg.ckpt),
+  S.cfg={...DEF,start:isDate(o.cfg.start)?o.cfg.start:'',time1:okT(o.cfg.time1)?o.cfg.time1:okT(o.cfg.time)?o.cfg.time:'',time2:okT(o.cfg.time2)?o.cfg.time2:okT(o.cfg.time)?o.cfg.time:'',remind:okT(o.cfg.remind)?o.cfg.remind:'18:00',alarm:+o.cfg.alarm||0,theme:(THEMES[o.cfg.theme]||['custom','auto'].includes(o.cfg.theme))?o.cfg.theme:'auto',appTheme:(THEMES[o.cfg.appTheme]||o.cfg.appTheme==='auto')?o.cfg.appTheme:'auto',custom:okTheme(o.cfg.custom),timesFixed:1,keep:[182,365,730].includes(+o.cfg.keep)?+o.cfg.keep:365,ckpt:okCk(o.cfg.ckpt),
     periods:o.cfg.periods&&typeof o.cfg.periods==='object'?Object.fromEntries(SHOW.filter(k=>o.cfg.periods[k]).map(k=>{const q=o.cfg.periods[k],r={off:!!q.off};if(/^\d{2}-\d{2}$/.test(q.s||'')&&/^\d{2}-\d{2}$/.test(q.e||'')){r.s=q.s;r.e=q.e}return[k,r]})):null};curSeason=null;
   S.members=o.members.filter(m=>m&&m.id&&m.name).slice(0,300).map((m,i)=>({id:clean(m.id),name:clean(m.name),rank:clean(m.rank).slice(0,8),power:clean(m.power),added:isDate(m.added)?m.added:'',left:isDate(m.left)?m.left:null,order:Number.isFinite(+m.order)?+m.order:i}));
   const ids=new Set(S.members.map(m=>m.id));
@@ -714,8 +714,9 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
   const x=simulate(t).pop(),M=byId(),now=Date.now(),al=Math.max(0,+S.cfg.alarm||0);
   for(const r of rems(t,nm(x.p[0],M),nm(x.p[1],M),nm(x.p[2],M),nm(x.p[3],M))){const key=t+'-'+r.k+'-'+r.at;
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
+const PAGEV='2026-12-09.2';
 function renderApk(){const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
-  el.innerHTML='Appli Android '+esc(AB.appVersion())+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
+  el.innerHTML='Appli Android '+esc(AB.appVersion())+' · page '+PAGEV+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
 async function renderNotif(){renderApk();if(AB?.notificationStatus){const st=AB.notificationStatus();let txt,btn='';
     if(st==='granted')txt=`Notifications actives sur ce téléphone : ${remTxt()} (14 prochains jours programmés).`;
     else if(st==='denied')txt='Notifications refusées : active-les dans les réglages Android de l\'appli Trains NMSL.';
@@ -769,7 +770,7 @@ $('#csave').addEventListener('click',async()=>{const s=$('#cstart').value,t1=$('
   if(s&&!isDate(s)){flash($('#cmsg'),'Date invalide.',1);return}
   const ch=s!==S.cfg.start,tch=okT(t1)!==TM(0)||okT(t2)!==TM(1);
   if(ch){await freeze();for(const d of Object.keys(S.days))if(!isDate(s)||d<s)await delDay(d)}
-  S.cfg={...S.cfg,start:s,time1:okT(t1),time2:okT(t2),remind:okT(rm)||'18:00',alarm:Math.min(1440,Math.max(0,+$('#calarm').value||0)),keep:+$('#ckeep').value||365,ckpt:ch?null:S.cfg.ckpt};delete S.cfg.time;delete S.cfg.days;
+  S.cfg={...S.cfg,start:s,timesFixed:1,time1:okT(t1),time2:okT(t2),remind:okT(rm)||'18:00',alarm:Math.min(1440,Math.max(0,+$('#calarm').value||0)),keep:+$('#ckeep').value||365,ckpt:ch?null:S.cfg.ckpt};delete S.cfg.time;delete S.cfg.days;
   await saveCfg();
   offset=0;flash($('#cmsg'),'Réglages enregistrés.'+(tch?' Les horaires ont changé : renvoie les calendriers depuis l\'onglet Diffusion.':''));render()});
 $('#cnotimes').addEventListener('click',async()=>{S.cfg.time1='';S.cfg.time2='';$('#ctime1').value='';$('#ctime2').value='';await saveCfg();flash($('#cmsg'),'Horaires effacés : rappel quotidien à '+RM()+'.');render()});
@@ -779,8 +780,8 @@ armed($('#wipe'),'Confirmer : tout sera effacé',async()=>{for(const id of Objec
 /* ---------- démarrage ---------- */
 $('#ddate').value=today();$('#afrom').value=today();
 /* anciennes versions : 20:00 / 21:00 étaient des valeurs par défaut, pas des horaires choisis */
-const oldDefaults=c=>c&&!('remind' in c)&&c.time1==='20:00'&&c.time2==='21:00';
-function startLocal(){if(mode!=='loading')return;mode='local';try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){const mig=oldDefaults(o.cfg);S.cfg={...DEF,...o.cfg};if(mig){S.cfg.time1='';S.cfg.time2='';S.cfg.remind='18:00'}S.members=o.members||[];S.abs=o.abs||{};S.days=o.days||{};if(mig)saveLocal()}}catch(e){}render()}
+const oldDefaults=c=>c&&!c.timesFixed&&c.time1==='20:00'&&c.time2==='21:00';
+function startLocal(){if(mode!=='loading')return;mode='local';try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){const mig=oldDefaults(o.cfg);S.cfg={...DEF,...o.cfg};if(mig){S.cfg.time1='';S.cfg.time2='';S.cfg.remind=S.cfg.remind||'18:00'}S.cfg.timesFixed=1;S.members=o.members||[];S.abs=o.abs||{};S.days=o.days||{};if(mig)saveLocal()}}catch(e){}render()}
 render();
 (async()=>{
   const timer=setTimeout(startLocal,10000);
