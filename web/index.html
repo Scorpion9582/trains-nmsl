@@ -223,7 +223,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <div class="card">
     <h3 style="font-size:22px;margin-bottom:8px">Thèmes de saison</h3>
     <p class="note">L'appli et les affiches changent de couleurs selon la période. Pâques est calculé chaque année ; les autres dates sont au format JJ/MM.</p>
-    <div class="row" style="margin-bottom:8px"><label>Thème de l'appli<select id="appth"></select></label></div>
+    <div class="row" style="margin-bottom:8px"><label>Thème de l'appli<select id="appth"></select></label>
+      <label style="flex:0 1 auto;display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="anim" style="width:24px;min-height:24px"> Animations du thème (neige, confettis…)</label></div>
     <div class="scroll"><table class="stack" id="ptable"></table></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="psave">Enregistrer les périodes</button><button id="preset">Dates par défaut</button></div>
     <div class="msg" id="psmsg"></div>
@@ -408,7 +409,7 @@ function renderAbs(){
     <td><strong>${esc(nm(a.mid,M))}</strong></td><td>${esc(fr(a.from))}</td><td>${esc(fr(a.to))}</td><td>${esc(a.note||'')}</td><td><div class="acts"><button class="mini dan" data-dabs="${esc(a.id)}">Supprimer</button></div></td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td>Aucune absence enregistrée.</td></tr></tbody>';
 }
-function renderCfg(){$('#cstart').value=S.cfg.start||'';$('#ctime1').value=TM(0);$('#ctime2').value=TM(1);$('#calarm').value=S.cfg.alarm??30;$('#cremind').value=RM();$('#ckeep').value=String(keep()>=730?730:keep()>=365?365:182);$('#ptheme').value=S.cfg.theme||'auto';$('#aibox').style.display=$('#ptheme').value==='custom'?'':'none';$('#appth').value=S.cfg.appTheme||'auto';renderPeriods();renderNotif();
+function renderCfg(){$('#cstart').value=S.cfg.start||'';$('#ctime1').value=TM(0);$('#ctime2').value=TM(1);$('#calarm').value=S.cfg.alarm??30;$('#cremind').value=RM();$('#ckeep').value=String(keep()>=730?730:keep()>=365?365:182);$('#ptheme').value=S.cfg.theme||'auto';$('#aibox').style.display=$('#ptheme').value==='custom'?'':'none';$('#appth').value=S.cfg.appTheme||'auto';$('#anim').checked=S.cfg.anim!==false;renderPeriods();renderNotif();
   $('#secnote').textContent=mode==='db'?'Données enregistrées dans l\'espace protégé de cette appli : seul toi (propriétaire) peux les lire et les modifier, même si le lien circule. Aucun identifiant de jeu n\'est demandé ni stocké.'
     :'Mode hors ligne : les données restent dans ce navigateur uniquement. Fais des sauvegardes .json régulières (onglet Diffusion). Aucun identifiant de jeu n\'est demandé ni stocké.'}
 const at=k=>TM(k)?' ('+TM(k)+')':'';
@@ -692,7 +693,7 @@ function deco(k){let z=7;const r=()=>(z=z*16807%2147483647)/2147483647,X=()=>420
   if(k==='halloween'){g=`<circle cx="870" cy="90" r="64" fill="#ff8c1a" opacity=".35"/><circle cx="900" cy="76" r="58" fill="#1c1424"/>`;for(let i=0;i<25;i++)g+=`<circle cx="${X()|0}" cy="${Y()|0}" r="${(1+r()*2).toFixed(1)}" fill="#9b5de5" opacity=".6"/>`}
   return g?`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" preserveAspectRatio="xMaxYMid slice">${g}</svg>`)}")`:'none'}
 let curSeason=null;
-function applySeason(){const a=S.cfg.appTheme||'auto',k=a==='auto'?seasonOf(today()):a;if(k===curSeason)return;curSeason=k;
+function applySeason(){const a=S.cfg.appTheme||'auto',k=a==='auto'?seasonOf(today()):a;setFx(S.cfg.anim===false?'':k);if(k===curSeason)return;curSeason=k;
   if(k==='gare')delete document.documentElement.dataset.season;else document.documentElement.dataset.season=k;$('.top').style.backgroundImage=deco(k)}
 const toFr=md=>md?md.slice(3)+'/'+md.slice(0,2):'';
 const toMd=v=>{const m=/^(\d{1,2})\/(\d{1,2})$/.exec(String(v).trim());if(!m)return null;const d=+m[1],mo=+m[2];if(mo<1||mo>12||d<1||d>31)return null;return pad(mo)+'-'+pad(d)};
@@ -705,6 +706,40 @@ $('#psave').addEventListener('click',async()=>{const o={};let bad=false;
   if(bad){flash($('#psmsg'),'Une date est invalide : utilise le format JJ/MM.',1);return}
   S.cfg.periods=o;curSeason=null;await saveCfg();document.activeElement?.blur?.();flash($('#psmsg'),'Périodes enregistrées.');render()});
 $('#preset').addEventListener('click',async()=>{S.cfg.periods=null;curSeason=null;await saveCfg();document.activeElement?.blur?.();flash($('#psmsg'),'Dates par défaut rétablies.');render()});
+/* ---------- animations de saison ---------- */
+const FXN={noel:38,nouvelan:42,musique:16,paques:16,chandeleur:14,halloween:26,ete:20};
+let fxK='',fxCv=null,fxC=null,fxP=[],fxRaf=0,fxLast=0;
+const rmq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
+function fxPart(k,W,H,fresh){const r=Math.random,p={x:r()*W,y:fresh?r()*H:(['musique','halloween','ete'].includes(k)?H+20:-20),ph:r()*6.3,rot:r()*6.3,vr:(r()-.5)*.08};
+  if(k==='noel')Object.assign(p,{s:1.2+r()*3,vy:.35+r()*.8,vx:0,a:.5+r()*.4,c:'#ffffff'});
+  if(k==='nouvelan')Object.assign(p,{s:4+r()*4,vy:.8+r()*1.2,vx:(r()-.5)*.6,a:.85,c:['#e8c35a','#7aa6ff','#ffffff','#ff6b8a'][r()*4|0],vr:(r()-.5)*.25});
+  if(k==='musique')Object.assign(p,{s:16+r()*14,vy:-(.4+r()*.6),vx:0,a:.55,c:r()<.5?'#ffd23f':'#ff4fa3',g:r()<.5?'♪':'♫'});
+  if(k==='paques')Object.assign(p,{s:7+r()*5,vy:.4+r()*.5,vx:0,a:.7,c:['#f7d95c','#e98bb5','#9ad8c4','#ffffff'][r()*4|0]});
+  if(k==='chandeleur')Object.assign(p,{s:8+r()*7,vy:.45+r()*.5,vx:0,a:.75,c:'#f4c56a',vr:.06+r()*.06});
+  if(k==='halloween')Object.assign(p,{s:1.5+r()*2.5,vy:-(.3+r()*.7),vx:0,a:.7,c:r()<.7?'#ff8c1a':'#b388ff'});
+  if(k==='ete')Object.assign(p,{s:3+r()*7,vy:-(.3+r()*.5),vx:0,a:.45,c:'#bfefff'});
+  return p}
+function fxSize(){if(!fxCv)return;const d=Math.min(2,devicePixelRatio||1);fxCv.width=innerWidth*d;fxCv.height=innerHeight*d;fxC.setTransform(d,0,0,d,0,0)}
+function setFx(k){if(!FXN[k]||rmq?.matches)k='';if(k===fxK)return;fxK=k;cancelAnimationFrame(fxRaf);
+  if(!k){if(fxCv)fxCv.style.display='none';return}
+  if(!fxCv){fxCv=document.createElement('canvas');fxCv.setAttribute('aria-hidden','true');fxCv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:20';document.body.appendChild(fxCv);fxC=fxCv.getContext('2d');addEventListener('resize',fxSize)}
+  fxCv.style.display='';fxSize();const n=innerWidth<600?Math.round(FXN[k]*.7):FXN[k];fxP=Array.from({length:n},()=>fxPart(k,innerWidth,innerHeight,true));fxRaf=requestAnimationFrame(fxLoop)}
+function fxLoop(t){fxRaf=requestAnimationFrame(fxLoop);if(document.hidden||t-fxLast<32)return;fxLast=t;
+  const W=innerWidth,H=innerHeight,c=fxC,k=fxK;c.clearRect(0,0,W,H);
+  for(let i=0;i<fxP.length;i++){const p=fxP[i];p.ph+=.02;p.rot+=p.vr;p.y+=p.vy*1.6;p.x+=(p.vx+Math.sin(p.ph)*.35)*1.6;
+    if(p.y>H+30||p.y<-40||p.x<-40||p.x>W+40){fxP[i]=fxPart(k,W,H,false);continue}
+    c.globalAlpha=p.a;c.fillStyle=p.c;
+    if(k==='noel'||k==='halloween'){c.beginPath();c.arc(p.x,p.y,p.s,0,6.3);c.fill();if(k==='halloween'){c.globalAlpha=p.a*.25;c.beginPath();c.arc(p.x,p.y,p.s*3,0,6.3);c.fill()}}
+    else if(k==='ete'){c.strokeStyle=p.c;c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,p.s,0,6.3);c.stroke()}
+    else if(k==='musique'){c.font=`${p.s}px serif`;c.fillText(p.g,p.x,p.y)}
+    else{c.save();c.translate(p.x,p.y);c.rotate(p.rot);
+      if(k==='nouvelan')c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);
+      else if(k==='paques'){c.beginPath();c.ellipse(0,0,p.s*.75,p.s,0,0,6.3);c.fill()}
+      else{c.scale(1,Math.abs(Math.cos(p.rot))*.9+.1);c.beginPath();c.arc(0,0,p.s,0,6.3);c.fill();c.globalAlpha=p.a*.5;c.fillStyle='#c98a3a';c.beginPath();c.arc(0,0,p.s*.55,0,6.3);c.fill()}
+      c.restore()}}
+  c.globalAlpha=1}
+rmq?.addEventListener?.('change',()=>{fxK='?';applySeason()});
+$('#anim').addEventListener('change',async()=>{S.cfg.anim=$('#anim').checked;applySeason();await saveCfg()});
 $('#appth').addEventListener('change',async()=>{S.cfg.appTheme=$('#appth').value;curSeason=null;applySeason();await saveCfg()});
 
 /* ---------- vignette du jour ---------- */
@@ -724,7 +759,7 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
   const x=simulate(t).pop(),M=byId(),now=Date.now(),al=Math.max(0,+S.cfg.alarm||0);
   for(const r of rems(t,nm(x.p[0],M),nm(x.p[1],M),nm(x.p[2],M),nm(x.p[3],M))){const key=t+'-'+r.k+'-'+r.at;
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
-const PAGEV='2026-12-09.3';
+const PAGEV='2026-12-09.4';
 function renderApk(){const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
   el.innerHTML='Appli Android '+esc(AB.appVersion())+' · page '+PAGEV+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
 async function renderNotif(){renderApk();if(AB?.notificationStatus){const st=AB.notificationStatus();let txt,btn='';
