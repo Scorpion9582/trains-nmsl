@@ -806,7 +806,7 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
   const x=simulate(t).pop(),M=byId(),now=Date.now(),al=Math.max(0,+S.cfg.alarm||0);
   for(const r of rems(t,nm(x.p[0],M),nm(x.p[1],M),nm(x.p[2],M),nm(x.p[3],M))){const key=t+'-'+r.k+'-'+r.at;
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
-const PAGEV='2026-12-09.8';
+const PAGEV='2026-12-09.9';
 function renderApk(){const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
   el.innerHTML='Appli Android '+esc(AB.appVersion())+' · page '+PAGEV+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
 async function renderNotif(){renderApk();if(AB?.notificationStatus){const st=AB.notificationStatus();let txt,btn='';
@@ -853,9 +853,10 @@ async function copyVig(b,el){if(AB?.copyImage){if(AB.copyImage('vignette-train-n
   if(AB?.shareImage){AB.shareImage('vignette-train-nmsl.png',await b64(b));return true}
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);flash(el,'Vignette copiée : colle-la dans le chat.');return true}catch(e){return false}}
 const qDay=()=>{const t=today(),st=S.cfg.start;return isDate(st)&&t<st?st:t};
-function renderQA(){$('#qa').style.display=isDate(S.cfg.start)&&S.members.length?'':'none';const d=qDay();$('#qvig').textContent=d===today()?'Copier la vignette du jour':'Copier la vignette du '+fr(d);$('#qmsg').textContent=d===today()?'Copier le message du jour':'Copier le message du '+fr(d)}
+function renderQA(){$('#qa').style.display=isDate(S.cfg.start)&&S.members.length?'':'none';const d=qDay();$('#qvig').textContent=AB?.saveImage?(d===today()?'Vignette du jour dans l\'album':'Vignette du '+fr(d)+' dans l\'album'):(d===today()?'Copier la vignette du jour':'Copier la vignette du '+fr(d));$('#qmsg').textContent=d===today()?'Copier le message du jour':'Copier le message du '+fr(d)}
 $('#qmsg').addEventListener('click',()=>{const d=qDay();copy(msgDay(d),$('#qmsgx'))});
 $('#qvig').addEventListener('click',async()=>{const d=qDay();$('#ddate').value=d;const b=await toBlob(await drawPoster('vig'));
+  if(AB?.saveImage){if(AB.saveImage('vignette-train-nmsl-'+d+'.png',await b64(b)))flash($('#qmsgx'),'Vignette enregistrée dans l\'album « Trains NMSL ». Dans le jeu : bouton + du chat, puis choisis l\'image.');return}
   if(!await copyVig(b,$('#qmsgx'))){location.hash='diffusion';flash($('#dmsg'),'Copie d\'image refusée ici : utilise Télécharger la vignette.',1)}});
 
 /* ---------- réglages ---------- */
