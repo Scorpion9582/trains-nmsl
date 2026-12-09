@@ -268,7 +268,7 @@ const TM=k=>k===0?(S.cfg.time1||S.cfg.time||''):(S.cfg.time2||S.cfg.time||'');
 const cycLen=()=>Math.max(1,Math.ceil(S.members.filter(m=>!m.left).length/2));
 const span=()=>Math.max(7,cycLen()+3);
 let lastChg=null;
-const S={cfg:{...DEF},members:[],abs:{},days:{}};
+const S={cfg:{...DEF},members:[],abs:{},days:{},subs:{}};
 let db=null,mode='loading',offset=0,editing=null,canEdit=true;
 const LK='nmsl-trains-v1';
 
@@ -284,13 +284,16 @@ const putAbs=a=>{S.abs[a.id]=a;return put('nmsl/data/absences/'+a.id,a)};
 const delAbs=id=>{delete S.abs[id];return del('nmsl/data/absences/'+id)};
 const putDay=o=>{S.days[o.d]=o;return put('nmsl/data/days/'+o.d,o)};
 const delDay=d=>{delete S.days[d];return del('nmsl/data/days/'+d)};
+const putSub=o=>{S.subs[o.id]=o;return put('nmsl/data/subs/'+o.id,o)};
+const delSub=id=>{delete S.subs[id];return del('nmsl/data/subs/'+id)};
 
 /* ---------- moteur de rotation ---------- */
 const sorted=()=>S.members.slice().sort((a,b)=>a.order-b.order);
 const byId=()=>Object.fromEntries(S.members.map(m=>[m.id,m]));
 function simulate(end){
   const st=S.cfg.start;if(!isDate(st)||end<st)return [];
-  const order=sorted(),abs=Object.values(S.abs),out=[];
+  const order=sorted(),abs=Object.values(S.abs),out=[],SB={};
+  for(const x of Object.values(S.subs||{}))(SB[x.d]=SB[x.d]||[]).push(x);
   let cQ=[],vQ=[],cDone=new Set(),vDone=new Set(),cNext=new Set(),vNext=new Set(),cyc={c:1,v:1};
   const ck=S.cfg.ckpt&&isDate(S.cfg.ckpt.d)&&S.cfg.ckpt.d>st?S.cfg.ckpt:null;
   if(ck){const A=v=>Array.isArray(v)?v.slice():[];cQ=A(ck.cQ);vQ=A(ck.vQ);cDone=new Set(A(ck.cDone));vDone=new Set(A(ck.vDone));cNext=new Set(A(ck.cNext));vNext=new Set(A(ck.vNext));cyc={c:+ck.cyc?.c||1,v:+ck.cyc?.v||1}}
@@ -310,8 +313,10 @@ function simulate(end){
         for(const x of act){if(r.length>=n)break;if(!Q.includes(x)&&!next.has(x)&&!away.has(x)&&!ch.has(x)){r.push(x);ch.add(x)}}return r};
       const cs=take(cQ,cNext,2),vs=take(vQ,vNext,2);p=[cs[0],vs[0],cs[1],vs[1]]}
     const eat=(x,Q,done,next)=>{if(!x)return;const j=Q.indexOf(x);if(j>=0){Q.splice(j,1);done.add(x)}else next.add(x)};
-    eat(p[0],cQ,cDone,cNext);eat(p[2],cQ,cDone,cNext);eat(p[1],vQ,vDone,vNext);eat(p[3],vQ,vDone,vNext);
-    out.push({d,p,ov:ov||null,cyc:{...cyc},cLeft:cQ.length,vLeft:vQ.length,n:act.length,away:[...away]});
+    /* remplacements : la rotation compte le tour de la personne prévue, l'affichage montre le remplaçant */
+    const o=p.slice(),sb=[];for(const x of SB[d]||[])if(o[x.i]===x.from&&p[x.i]===x.from&&!p.includes(x.to)){p[x.i]=x.to;sb.push(x)}
+    eat(o[0],cQ,cDone,cNext);eat(o[2],cQ,cDone,cNext);eat(o[1],vQ,vDone,vNext);eat(o[3],vQ,vDone,vNext);
+    out.push({d,p,o,sb,ov:ov||null,cyc:{...cyc},cLeft:cQ.length,vLeft:vQ.length,n:act.length,away:[...away]});
   }
   out.state={cQ:cQ.slice(),vQ:vQ.slice(),cDone:[...cDone],vDone:[...vDone],cNext:[...cNext],vNext:[...vNext],cyc:{...cyc}};
   return out;
@@ -323,7 +328,7 @@ const nm=(id,M)=>id&&M[id]?M[id].name:'—';
 async function freeze(){
   const t=today();if(!isDate(S.cfg.start)||t<S.cfg.start)return;
   const sim=simulate(add(t,-1));
-  for(const x of sim)if(!S.days[x.d])await putDay({d:x.d,c1:x.p[0]||'',v1:x.p[1]||'',c2:x.p[2]||'',v2:x.p[3]||'',kind:'frozen'});
+  for(const x of sim)if(!S.days[x.d])await putDay({d:x.d,c1:x.o[0]||'',v1:x.o[1]||'',c2:x.o[2]||'',v2:x.o[3]||'',kind:'frozen'});
   await purge();
 }
 /* historique conservé KEEP jours : au-delà, un point de reprise remplace les vieux jours */
@@ -333,6 +338,7 @@ async function purge(force){const st=S.cfg.start;if(!isDate(st))return 0;const c
   const s=simulate(add(cut,-1)).state;S.cfg.ckpt={d:cut,...s};await saveCfg();let n=0;
   for(const d of Object.keys(S.days))if(d<cut){await delDay(d);n++}
   for(const a of Object.values(S.abs))if(a.to<cut)await delAbs(a.id);
+  for(const x of Object.values(S.subs))if(x.d<cut)await delSub(x.id);
   const before=S.members.length;S.members=S.members.filter(m=>!(m.left&&m.left<=cut));if(S.members.length!==before)await saveMembers();
   return n}
 
@@ -386,13 +392,37 @@ function renderBoard(){
   const opts=sel=>'<option value="">—</option>'+sorted().filter(m=>!m.left).map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
   b.innerHTML=sim.filter(x=>x.d>=from).map(x=>{
     const tag=x.ov?(x.ov.kind==='manual'?'<span class="tag">modifié</span>':'<span class="tag">figé</span>'):'';
-    const ab=x.away.length?`<span class="tag">${x.away.length} absent${x.away.length>1?'s':''}</span>`:'';
+    const ab=(x.away.length?`<span class="tag">${x.away.length} absent${x.away.length>1?'s':''}</span>`:'')+x.sb.map(z=>` <span class="tag">${esc(nm(z.to,M))} remplace ${esc(nm(z.from,M))}</span>`).join('');
+    const rep=editing==='rep:'+x.d?repEditor(x,M):'';
     const ed=editing===x.d?`<div class="ed">${['Conducteur 1','VIP 1','Conducteur 2','VIP 2'].map((l,i)=>`<label>${l}<select data-k="${i}">${opts(x.p[i])}</select></label>`).join('')}
       <div class="row"><button class="pri" data-save="${x.d}">Valider</button>${x.ov?`<button data-auto="${x.d}">Rétablir l'automatique</button>`:''}<button data-cancel>Annuler</button></div></div>`:'';
     return `<div class="day${x.d===t?' is-today':''}${x.d<t?' past':''}"><div class="dt">${esc(fr(x.d))}<small>${x.d===t?'aujourd\'hui':'cycle '+x.cyc.c}</small></div>
       <div class="trs">${[0,1].map(k=>`<div class="tr"><b>T${k+1}${TM(k)?' '+esc(TM(k)):''}</b><span class="c">${esc(nm(x.p[k*2],M))}</span><span class="v">${esc(nm(x.p[k*2+1],M))}</span></div>`).join('')}<div>${tag} ${ab}</div></div>
-      <div>${canEdit&&editing!==x.d?`<button data-edit="${x.d}">Modifier</button>`:''}</div>${ed}</div>`}).join('');
+      <div class="acts">${canEdit&&editing!==x.d&&editing!=='rep:'+x.d?`<button data-rep="${x.d}">Remplacer</button><button data-edit="${x.d}">Modifier</button>`:''}</div>${ed}${rep}</div>`}).join('');
 }
+const SLOT=['Train 1 · conducteur','Train 1 · VIP','Train 2 · conducteur','Train 2 · VIP'];
+function repEditor(x,M){const others=S.members.filter(m=>!m.left&&!x.p.includes(m.id)).sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
+  return `<div class="ed rep" style="grid-template-columns:1fr">
+    <label>Qui est remplacé ?<select data-r="slot">${x.o.map((id,i)=>id?`<option value="${i}">${SLOT[i]} : ${esc(nm(x.p[i],M))}</option>`:'').join('')}</select></label>
+    <label>Remplacé par<select data-r="to"><option value="">— choisir —</option>${others.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400"><input type="radio" name="rmode-${x.d}" value="swap" checked style="width:22px;min-height:22px;margin-top:2px"><span><strong>Échange de tours</strong><br><span class="note">Le remplaçant prend ce tour, et la personne remplacée prend son prochain tour au même rôle. Le reste du planning ne bouge pas.</span></span></label>
+    <label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400"><input type="radio" name="rmode-${x.d}" value="simple" style="width:22px;min-height:22px;margin-top:2px"><span><strong>Remplacement simple</strong><br><span class="note">Le remplaçant prend ce tour en plus du sien. Le tour de la personne remplacée compte comme fait. Le reste du planning ne bouge pas.</span></span></label>
+    ${x.sb.length?`<div class="note">Remplacements de ce jour : ${x.sb.map(z=>`${esc(nm(z.to,M))} remplace ${esc(nm(z.from,M))} <button class="mini dan" data-unsub="${esc(z.id)}">Annuler</button>`).join(' ')}</div>`:''}
+    <div class="row"><button class="pri" data-repsave="${x.d}">Valider</button><button data-cancel>Fermer</button></div><div class="msg" data-r="msg"></div></div>`}
+async function saveRep(d,box){const M=byId(),slot=+box.querySelector('[data-r=slot]').value,to=box.querySelector('[data-r=to]').value,mode=box.querySelector(`input[name="rmode-${d}"]:checked`).value,msg=box.querySelector('[data-r=msg]');
+  if(!to){flash(msg,'Choisis le remplaçant.',1);return}
+  const x=simulate(d).pop(),from=x.o[slot];if(!from)return;
+  await freeze();
+  for(const z of Object.values(S.subs))if(z.d===d&&z.i===slot)await unSub(z.id);
+  const pid=uid();
+  if(mode==='swap'){const role=slot%2;let hit=null;
+    for(const y of simulate(add(d,180)))if(y.d>d){const j=y.o.findIndex((v,k)=>v===to&&k%2===role);if(j>=0){hit={d:y.d,j,y};break}}
+    if(!hit){flash(msg,`${nm(to,M)} n'a pas de tour ${role?'VIP':'de conducteur'} prévu dans les 6 prochains mois : choisis « Remplacement simple ».`,1);return}
+    if(hit.y.p.includes(from)){flash(msg,`${nm(from,M)} est déjà prévu le ${fr(hit.d)} : échange impossible ce jour-là, choisis « Remplacement simple ».`,1);return}
+    await putSub({id:uid(),d,i:slot,from,to,pair:pid});await putSub({id:uid(),d:hit.d,i:hit.j,from:to,to:from,pair:pid});
+    editing=null;render();flash($('#qmsgx'),`${nm(to,M)} remplace ${nm(from,M)} le ${fr(d)} ; ${nm(from,M)} prendra son tour le ${fr(hit.d)}.`)}
+  else{await putSub({id:uid(),d,i:slot,from,to,pair:pid});editing=null;render();flash($('#qmsgx'),`${nm(to,M)} remplace ${nm(from,M)} le ${fr(d)}.`)}}
+async function unSub(id){const z=S.subs[id];if(!z)return;for(const w of Object.values(S.subs))if(w.id===id||(z.pair&&w.pair===z.pair))await delSub(w.id)}
 function stats(){const t=today(),c={},v={};if(isDate(S.cfg.start)&&t>=S.cfg.start)for(const x of simulate(t)){[x.p[0],x.p[2]].forEach(i=>i&&(c[i]=(c[i]||0)+1));[x.p[1],x.p[3]].forEach(i=>i&&(v[i]=(v[i]||0)+1))}return{c,v}}
 function renderMembers(){
   const {c,v}=stats(),cur=sorted().filter(m=>!m.left),old=sorted().filter(m=>m.left);
@@ -415,7 +445,7 @@ function renderCfg(){$('#cstart').value=S.cfg.start||'';$('#ctime1').value=TM(0)
   $('#secnote').textContent=mode==='db'?'Données enregistrées dans l\'espace protégé de cette appli : seul toi (propriétaire) peux les lire et les modifier, même si le lien circule. Aucun identifiant de jeu n\'est demandé ni stocké.'
     :'Mode hors ligne : les données restent dans ce navigateur uniquement. Fais des sauvegardes .json régulières (onglet Diffusion). Aucun identifiant de jeu n\'est demandé ni stocké.'}
 const at=k=>TM(k)?' ('+TM(k)+')':'';
-function msgDay(d){const M=byId(),x=simulate(d).pop();if(!x)return'';return`Trains NMSL — ${frl(d)}\nTrain 1${at(0)} : conducteur ${nm(x.p[0],M)} · VIP ${nm(x.p[1],M)}\nTrain 2${at(1)} : conducteur ${nm(x.p[2],M)} · VIP ${nm(x.p[3],M)}`}
+function msgDay(d){const M=byId(),x=simulate(d).pop();if(!x)return'';return`Trains NMSL — ${frl(d)}\nTrain 1${at(0)} : conducteur ${nm(x.p[0],M)} · VIP ${nm(x.p[1],M)}\nTrain 2${at(1)} : conducteur ${nm(x.p[2],M)} · VIP ${nm(x.p[3],M)}`+x.sb.map(z=>`\n(${nm(z.to,M)} remplace ${nm(z.from,M)})`).join('')}
 function msgWeek(d,n=7){const M=byId(),sim=simulate(add(d,n-1)).filter(x=>x.d>=d);return'Planning des trains NMSL'+(TM(0)?` — T1 à ${TM(0)}, T2 à ${TM(1)}`:'')+'\n'+sim.map(x=>`${fr(x.d)} : T1 ${nm(x.p[0],M)} (C) / ${nm(x.p[1],M)} (VIP) — T2 ${nm(x.p[2],M)} (C) / ${nm(x.p[3],M)} (VIP)`).join('\n')}
 function renderDiff(){const d=$('#ddate').value||today();$('#dout').textContent=(isDate(S.cfg.start)&&S.members.length&&d>=S.cfg.start)?msgDay(d):'Le message apparaîtra quand la rotation aura commencé à cette date.'}
 function render(){applySeason();renderQA();trackChanges();pushReminders();publishUpcoming();renderChg();renderToday();if(location.hash==='#diffusion')renderPoster();renderBoard();renderMembers();renderAbs();renderCfg();renderDiff();
@@ -525,6 +555,9 @@ $('#atable').addEventListener('click',async e=>{const id=e.target.closest('butto
 $('#prev').addEventListener('click',()=>{offset--;renderBoard()});$('#next').addEventListener('click',()=>{offset++;renderBoard()});$('#now').addEventListener('click',()=>{offset=0;renderBoard()});
 $('#board').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.edit){editing=b.dataset.edit;renderBoard();return}
+  if(b.dataset.rep){editing='rep:'+b.dataset.rep;renderBoard();return}
+  if(b.dataset.repsave){await saveRep(b.dataset.repsave,b.closest('.ed'));return}
+  if(b.dataset.unsub){await freeze();await unSub(b.dataset.unsub);render();return}
   if('cancel' in b.dataset){editing=null;renderBoard();return}
   if(b.dataset.save){const v=[...b.closest('.ed').querySelectorAll('select')].map(s=>s.value),f=v.filter(Boolean);
     if(new Set(f).size!==f.length){b.textContent='4 personnes différentes';return}
@@ -576,7 +609,8 @@ $('#rst').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
   S.members=o.members.filter(m=>m&&m.id&&m.name).slice(0,300).map((m,i)=>({id:clean(m.id),name:clean(m.name),rank:clean(m.rank).slice(0,8),power:clean(m.power),added:isDate(m.added)?m.added:'',left:isDate(m.left)?m.left:null,order:Number.isFinite(+m.order)?+m.order:i}));
   const ids=new Set(S.members.map(m=>m.id));
   await saveCfg();await saveMembers();
-  for(const id of Object.keys(S.abs))await delAbs(id);for(const d of Object.keys(S.days))await delDay(d);
+  for(const id of Object.keys(S.abs))await delAbs(id);for(const d of Object.keys(S.days))await delDay(d);for(const id of Object.keys(S.subs))await delSub(id);
+  for(const z of Object.values(o.subs||{}))if(z&&isDate(z.d)&&ids.has(z.from)&&ids.has(z.to)&&[0,1,2,3].includes(+z.i))await putSub({id:clean(z.id)||uid(),d:z.d,i:+z.i,from:z.from,to:z.to,pair:clean(z.pair)});
   for(const a of Object.values(o.abs||{}))if(a&&ids.has(a.mid)&&isDate(a.from)&&isDate(a.to))await putAbs({id:clean(a.id)||uid(),mid:a.mid,from:a.from,to:a.to,note:clean(a.note)});
   for(const x of Object.values(o.days||{}))if(x&&isDate(x.d))await putDay({d:x.d,c1:ids.has(x.c1)?x.c1:'',v1:ids.has(x.v1)?x.v1:'',c2:ids.has(x.c2)?x.c2:'',v2:ids.has(x.v2)?x.v2:'',kind:x.kind==='manual'?'manual':'frozen'});
   flash($('#bmsg'),'Sauvegarde restaurée.');render()}catch(err){flash($('#bmsg'),'Fichier de sauvegarde invalide.',1)}e.target.value=''});
@@ -768,7 +802,7 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
   const x=simulate(t).pop(),M=byId(),now=Date.now(),al=Math.max(0,+S.cfg.alarm||0);
   for(const r of rems(t,nm(x.p[0],M),nm(x.p[1],M),nm(x.p[2],M),nm(x.p[3],M))){const key=t+'-'+r.k+'-'+r.at;
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
-const PAGEV='2026-12-09.5';
+const PAGEV='2026-12-09.6';
 function renderApk(){const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
   el.innerHTML='Appli Android '+esc(AB.appVersion())+' · page '+PAGEV+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
 async function renderNotif(){renderApk();if(AB?.notificationStatus){const st=AB.notificationStatus();let txt,btn='';
@@ -829,13 +863,13 @@ $('#csave').addEventListener('click',async()=>{const s=$('#cstart').value,t1=$('
   offset=0;flash($('#cmsg'),'Réglages enregistrés.'+(tch?' Les horaires ont changé : renvoie les calendriers depuis l\'onglet Diffusion.':''));render()});
 $('#cnotimes').addEventListener('click',async()=>{S.cfg.time1='';S.cfg.time2='';$('#ctime1').value='';$('#ctime2').value='';await saveCfg();flash($('#cmsg'),'Horaires effacés : rappel quotidien à '+RM()+'.');render()});
 armed($('#unfreeze'),'Confirmer : le passé sera recalculé',async()=>{for(const [d,x] of Object.entries(S.days))if(x.kind==='frozen')await delDay(d);flash($('#wmsg'),'Jours passés défigés.');render()});
-armed($('#wipe'),'Confirmer : tout sera effacé',async()=>{for(const id of Object.keys(S.abs))await delAbs(id);for(const d of Object.keys(S.days))await delDay(d);S.members=[];S.cfg={...DEF};await saveMembers();await saveCfg();flash($('#wmsg'),'Toutes les données ont été effacées.');render()});
+armed($('#wipe'),'Confirmer : tout sera effacé',async()=>{for(const id of Object.keys(S.subs))await delSub(id);for(const id of Object.keys(S.abs))await delAbs(id);for(const d of Object.keys(S.days))await delDay(d);S.members=[];S.cfg={...DEF};await saveMembers();await saveCfg();flash($('#wmsg'),'Toutes les données ont été effacées.');render()});
 
 /* ---------- démarrage ---------- */
 $('#ddate').value=today();$('#afrom').value=today();
 /* anciennes versions : 20:00 / 21:00 étaient des valeurs par défaut, pas des horaires choisis */
 const oldDefaults=c=>c&&!c.timesFixed&&c.time1==='20:00'&&c.time2==='21:00';
-function startLocal(){if(mode!=='loading')return;mode='local';try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){const mig=oldDefaults(o.cfg);S.cfg={...DEF,...o.cfg};if(mig){S.cfg.time1='';S.cfg.time2='';S.cfg.remind=S.cfg.remind||'18:00'}S.cfg.timesFixed=1;S.members=o.members||[];S.abs=o.abs||{};S.days=o.days||{};if(mig)saveLocal()}}catch(e){}render()}
+function startLocal(){if(mode!=='loading')return;mode='local';try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){const mig=oldDefaults(o.cfg);S.cfg={...DEF,...o.cfg};if(mig){S.cfg.time1='';S.cfg.time2='';S.cfg.remind=S.cfg.remind||'18:00'}S.cfg.timesFixed=1;S.members=o.members||[];S.abs=o.abs||{};S.days=o.days||{};S.subs=o.subs||{};if(mig)saveLocal()}}catch(e){}render()}
 render();
 (async()=>{
   const timer=setTimeout(startLocal,10000);
@@ -849,6 +883,7 @@ render();
     db.doc('nmsl/members').onSnapshot(s=>{if(s.exists)S.members=(s.data().list||[]).map(m=>({...m}));else if(!s.metadata?.fromCache)S.members=[];ready()},fail);
     db.doc('nmsl/upcoming').onSnapshot(s=>{if(s.exists)lastUp=JSON.stringify(s.data().days||[])},()=>{});
     db.collection('nmsl/data/absences').onSnapshot(q=>{const o={};q.docs.forEach(s=>{const a=s.data();if(a&&a.id)o[a.id]={...a}});S.abs=o;if(mode==='db')render()},fail);
+    db.collection('nmsl/data/subs').onSnapshot(q=>{const o={};q.docs.forEach(s=>{const a=s.data();if(a&&a.id)o[a.id]={...a}});S.subs=o;if(mode==='db')render()},fail);
     db.collection('nmsl/data/days').onSnapshot(q=>{const o={};q.docs.forEach(s=>{const a=s.data();if(a&&a.d)o[a.d]={...a}});S.days=o;if(mode==='db')render()},fail);
   }catch(e){clearTimeout(timer);startLocal()}
 })();
