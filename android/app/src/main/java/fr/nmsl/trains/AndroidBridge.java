@@ -111,6 +111,65 @@ public class AndroidBridge {
         }
     }
 
+    /** Copie l'image dans le presse-papiers (à coller dans Discord, WhatsApp, etc.). */
+    @JavascriptInterface
+    public boolean copyImage(String filename, String base64png) {
+        try {
+            File f = writeCache(filename, base64png);
+            final Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".fileprovider", f);
+            activity.runOnUiThread(() -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                android.content.ClipData clip = android.content.ClipData.newUri(activity.getContentResolver(), "Vignette Trains NMSL", uri);
+                cm.setPrimaryClip(clip);
+                if (Build.VERSION.SDK_INT < 33) toast("Vignette copiée");
+            });
+            return true;
+        } catch (Exception e) {
+            toast("Copie de l'image impossible");
+            return false;
+        }
+    }
+
+    /** Enregistre l'image dans la galerie (dossier Pictures/Trains NMSL). */
+    @JavascriptInterface
+    public boolean saveImage(String filename, String base64png) {
+        try {
+            byte[] data = Base64.decode(base64png, Base64.DEFAULT);
+            String name = safeName(filename);
+            if (!name.toLowerCase().endsWith(".png")) name += ".png";
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Trains NMSL");
+                ContentResolver cr = activity.getContentResolver();
+                Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) throw new IllegalStateException("insert");
+                try (OutputStream os = cr.openOutputStream(uri)) { os.write(data); }
+            } else {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Trains NMSL");
+                if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdirs");
+                try (FileOutputStream os = new FileOutputStream(new File(dir, name))) { os.write(data); }
+            }
+            toast("Image enregistrée dans la galerie (Trains NMSL)");
+            return true;
+        } catch (Exception e) {
+            toast("Enregistrement de l'image impossible");
+            return false;
+        }
+    }
+
+    private File writeCache(String filename, String base64png) throws Exception {
+        byte[] data = Base64.decode(base64png, Base64.DEFAULT);
+        File dir = new File(activity.getCacheDir(), "shared");
+        if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdirs");
+        String name = safeName(filename);
+        if (!name.toLowerCase().endsWith(".png")) name += ".png";
+        File f = new File(dir, name);
+        try (FileOutputStream os = new FileOutputStream(f)) { os.write(data); }
+        return f;
+    }
+
     @JavascriptInterface
     public void shareText(String text) {
         final Intent send = new Intent(Intent.ACTION_SEND);

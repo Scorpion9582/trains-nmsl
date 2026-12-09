@@ -173,7 +173,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <p class="lead">Copie le planning dans le chat d'alliance ou sur Discord, et exporte un calendrier : une fois importé dans le téléphone, il déclenche un rappel avant chaque train.</p>
   <div class="card">
     <div class="row"><label>Jour<input type="date" id="ddate"></label><button class="pri" id="cpday">Copier le message du jour</button><button id="cpweek">Copier les 7 jours suivants</button></div>
-    <div class="row" style="margin-top:8px"><button class="pri" id="vigcp">Copier la vignette du jour</button><button id="vigdl">Télécharger la vignette</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="vigcp">Copier la vignette du jour</button><button id="vigdl">Télécharger la vignette</button><button id="vigsh" hidden>Partager la vignette</button></div>
     <p class="note">La vignette est une image carrée du train du jour, aux couleurs du thème en cours : idéale pour le chat d'alliance ou Discord.</p>
     <pre class="out" id="dout"></pre><div class="msg" id="dmsg"></div>
   </div>
@@ -567,7 +567,7 @@ $('#board').addEventListener('click',async e=>{const b=e.target.closest('button'
   if(b.dataset.auto){await delDay(b.dataset.auto);editing=null;render()}});
 
 /* ---------- diffusion ---------- */
-async function copy(txt,el){try{await navigator.clipboard.writeText(txt);flash(el,'Copié. Colle-le dans le chat d\'alliance.');if(AB?.shareText)AB.shareText(txt)}catch(e){if(AB?.shareText){AB.shareText(txt);return}$('#dout').textContent=txt;flash(el,'Copie refusée : sélectionne le texte ci-dessus.',1)}}
+async function copy(txt,el){try{await navigator.clipboard.writeText(txt);flash(el,'Copié. Colle-le dans le chat d\'alliance.')}catch(e){if(AB?.shareText){AB.shareText(txt);return}$('#dout').textContent=txt;flash(el,'Copie refusée : sélectionne le texte ci-dessus.',1)}}
 $('#ddate').addEventListener('change',renderDiff);
 $('#cpday').addEventListener('click',()=>{const d=$('#ddate').value||today();if(!isDate(S.cfg.start)||d<S.cfg.start)return;const m=msgDay(d);$('#dout').textContent=m;copy(m,$('#dmsg'))});
 $('#cpweek').addEventListener('click',()=>{const d=$('#ddate').value||today();if(!isDate(S.cfg.start))return;const m=msgWeek(d<S.cfg.start?S.cfg.start:d);$('#dout').textContent=m;copy(m,$('#dmsg'))});
@@ -576,7 +576,7 @@ const MIME={png:'image/png',ics:'text/calendar',csv:'text/csv',json:'application
 const b64=async d=>{if(typeof d==='string'){const u=new TextEncoder().encode(d);let x='';for(let i=0;i<u.length;i+=8192)x+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(x)}
   return await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(d)})};
 async function save(filename,data,el){
-  if(AB?.saveFile){try{const ext=filename.split('.').pop();if(ext==='png'&&AB.shareImage&&el===$('#dmsg')){AB.shareImage(filename,await b64(data));return}AB.saveFile(filename,await b64(data),MIME[ext]||'application/octet-stream')?flash(el,'Enregistré dans Téléchargements : '+filename):flash(el,'Enregistrement impossible.',1)}catch(e){flash(el,'Enregistrement impossible.',1)}return}
+  if(AB?.saveFile||AB?.saveImage){try{const ext=filename.split('.').pop();if(ext==='png'&&AB.saveImage){AB.saveImage(filename,await b64(data));return}AB.saveFile(filename,await b64(data),MIME[ext]||'application/octet-stream')?flash(el,'Enregistré dans Téléchargements : '+filename):flash(el,'Enregistrement impossible.',1)}catch(e){flash(el,'Enregistrement impossible.',1)}return}
   const dl=window.claude?.use?await window.claude.use('downloads'):null;
   if(!dl){flash(el,'Téléchargement indisponible ici : ouvre l\'appli dans claude.ai.',1);return}
   try{await dl.save({filename,data});flash(el,'Fichier prêt : '+filename)}catch(e){flash(el,e?.code==='declined'?'Téléchargement annulé.':'Téléchargement impossible ('+(e?.code||'erreur')+').',1)}}
@@ -791,7 +791,9 @@ $('#appth').addEventListener('change',async()=>{S.cfg.appTheme=$('#appth').value
 /* ---------- vignette du jour ---------- */
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 $('#vigcp').addEventListener('click',async()=>{if(!isDate(S.cfg.start)){flash($('#dmsg'),'Choisis d\'abord une date de début.',1);return}
-  const b=await toBlob(await drawPoster('vig'));if(AB?.shareImage){AB.shareImage('vignette-train-nmsl.png',await b64(b));return}try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);flash($('#dmsg'),'Vignette copiée : colle-la dans le chat ou sur Discord.')}catch(e){flash($('#dmsg'),'Copie d\'image refusée ici : utilise Télécharger la vignette.',1)}});
+  const b=await toBlob(await drawPoster('vig'));if(!await copyVig(b,$('#dmsg')))flash($('#dmsg'),'Copie d\'image refusée ici : utilise Télécharger la vignette.',1)});
+$('#vigsh').addEventListener('click',async()=>{if(!isDate(S.cfg.start)||!AB?.shareImage)return;const b=await toBlob(await drawPoster('vig'));AB.shareImage('vignette-train-nmsl.png',await b64(b))});
+if(AB?.shareImage)$('#vigsh').hidden=false;if(AB?.saveImage)$('#vigdl').textContent='Enregistrer dans la galerie';
 $('#vigdl').addEventListener('click',async()=>{if(!isDate(S.cfg.start)){flash($('#dmsg'),'Choisis d\'abord une date de début.',1);return}
   const b=await toBlob(await drawPoster('vig'));save('vignette-train-nmsl-'+($('#ddate').value||today())+'.png',b,$('#dmsg'))});
 
@@ -804,7 +806,7 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
   const x=simulate(t).pop(),M=byId(),now=Date.now(),al=Math.max(0,+S.cfg.alarm||0);
   for(const r of rems(t,nm(x.p[0],M),nm(x.p[1],M),nm(x.p[2],M),nm(x.p[3],M))){const key=t+'-'+r.k+'-'+r.at;
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
-const PAGEV='2026-12-09.7';
+const PAGEV='2026-12-09.8';
 function renderApk(){const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
   el.innerHTML='Appli Android '+esc(AB.appVersion())+' · page '+PAGEV+'. L\'appli se met à jour toute seule au lancement. Si une nouvelle version de l\'APK est annoncée : <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">télécharger le dernier APK</a>.'}
 async function renderNotif(){renderApk();if(AB?.notificationStatus){const st=AB.notificationStatus();let txt,btn='';
@@ -847,13 +849,14 @@ function publishUpcoming(){if(mode!=='db'||!canEdit)return;clearTimeout(upT);upT
   put('nmsl/upcoming',{from:today(),days,alarm:+S.cfg.alarm||0,updated:new Date().toISOString()})},3000)}
 
 /* ---------- actions rapides du bandeau ---------- */
+async function copyVig(b,el){if(AB?.copyImage){if(AB.copyImage('vignette-train-nmsl.png',await b64(b)))flash(el,'Vignette copiée : colle-la dans Discord, WhatsApp… (appui long → Coller).');return true}
+  if(AB?.shareImage){AB.shareImage('vignette-train-nmsl.png',await b64(b));return true}
+  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);flash(el,'Vignette copiée : colle-la dans le chat.');return true}catch(e){return false}}
 const qDay=()=>{const t=today(),st=S.cfg.start;return isDate(st)&&t<st?st:t};
 function renderQA(){$('#qa').style.display=isDate(S.cfg.start)&&S.members.length?'':'none';const d=qDay();$('#qvig').textContent=d===today()?'Copier la vignette du jour':'Copier la vignette du '+fr(d);$('#qmsg').textContent=d===today()?'Copier le message du jour':'Copier le message du '+fr(d)}
 $('#qmsg').addEventListener('click',()=>{const d=qDay();copy(msgDay(d),$('#qmsgx'))});
 $('#qvig').addEventListener('click',async()=>{const d=qDay();$('#ddate').value=d;const b=await toBlob(await drawPoster('vig'));
-  if(AB?.shareImage){AB.shareImage('vignette-train-nmsl.png',await b64(b));return}
-  try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);flash($('#qmsgx'),'Vignette copiée : colle-la dans le chat.')}
-  catch(e){location.hash='diffusion';flash($('#dmsg'),'Copie d\'image refusée ici : utilise Télécharger la vignette.',1)}});
+  if(!await copyVig(b,$('#qmsgx'))){location.hash='diffusion';flash($('#dmsg'),'Copie d\'image refusée ici : utilise Télécharger la vignette.',1)}});
 
 /* ---------- réglages ---------- */
 $('#csave').addEventListener('click',async()=>{const s=$('#cstart').value,t1=$('#ctime1').value,t2=$('#ctime2').value,rm=$('#cremind').value,okT=x=>/^\d{2}:\d{2}$/.test(x)?x:'';
