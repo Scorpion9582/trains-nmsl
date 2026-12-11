@@ -1,6 +1,6 @@
-# Trains NMSL
+# Train Manager
 
-Appli de rotation des trains d'alliance (Last War: Survival) : 2 trains par jour, un conducteur et un VIP chacun, rotation complète, absences, messages, vignettes et rappels.
+Appli de rotation des trains d'alliance (Last War: Survival), utilisable par n'importe quelle alliance : au premier lancement, on indique le nom de son alliance, et on peut importer son propre logo (Réglages → Alliance) : 2 trains par jour, un conducteur et un VIP chacun, rotation complète, absences, messages, vignettes et rappels.
 
 - `web/index.html` : l'appli (une seule page). L'APK télécharge ce fichier à chaque lancement : le publier ici met à jour l'appli sur le téléphone, sans réinstaller.
 - `android/` : le projet Android Studio (WebView + notifications natives). Voir `android/README.md` et `android/DOCUMENTATION_TECHNIQUE.md`.
