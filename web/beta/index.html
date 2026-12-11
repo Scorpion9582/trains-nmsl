@@ -110,6 +110,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .chg h3{font-size:24px;margin-bottom:6px}.chg ul{margin:8px 0;padding-left:20px}.chg li{margin:3px 0}
 .chg .arrow{color:var(--mut)}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .poster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}.tcols label{gap:2px}.tcols input[type=color]{padding:3px;height:44px;cursor:pointer}
 .poster img{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 @media(max-width:700px){.poster{grid-template-columns:1fr}}
 </style>
@@ -196,8 +197,15 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <div style="display:grid;gap:8px">
         <label>Contenu<select id="pkind"><option value="vig">Vignette du jour (carrée)</option><option value="day">Le jour choisi</option><option value="week">7 jours à partir du jour choisi</option><option value="cycle">Le cycle complet</option><option value="chg">Les derniers changements</option></select></label>
         <label>Thème<select id="ptheme"></select></label>
-        <div id="aibox"><label>Décris un thème, Claude crée les couleurs et le titre<input id="pq" maxlength="60" placeholder="ex. Halloween, saison du désert, néon futuriste"></label>
-          <div class="row" style="margin-top:6px"><button id="pai">Créer le thème avec Claude</button></div></div>
+        <div id="aibox" style="display:grid;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px">
+          <strong>Thème personnalisé</strong>
+          <div class="row"><label>Partir d'un thème<select id="tbase"></select></label><button id="tbaseapply">Appliquer</button><button id="tlogo">Couleurs du logo</button></div>
+          <div class="tcols" id="tcols"></div>
+          <div class="row"><label>Titre de l'affiche<input id="ttitle" maxlength="28"></label><label>Sous-titre<input id="ttag" maxlength="40"></label></div>
+          <label>Motif<select id="tmotif"></select></label>
+          <div id="aiwrap" hidden style="border-top:1px solid var(--line);padding-top:10px"><label>Ou décris un thème, Claude remplit l'éditeur<input id="pq" maxlength="60" placeholder="ex. Halloween, saison du désert, néon futuriste"></label>
+            <div class="row" style="margin-top:6px"><button id="pai">Créer le thème avec Claude</button></div></div>
+        </div>
         <div class="row"><button class="pri" id="pdl">Télécharger l'image</button><button id="pcp">Copier l'image</button></div>
         <div class="msg" id="pmsg"></div>
       </div>
@@ -489,7 +497,7 @@ function renderAbs(){
     <td><strong>${esc(nm(a.mid,M))}</strong></td><td>${esc(fr(a.from))}</td><td>${esc(fr(a.to))}</td><td>${esc(a.note||'')}</td><td><div class="acts"><button class="mini dan" data-dabs="${esc(a.id)}">Supprimer</button></div></td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td>Aucune absence enregistrée.</td></tr></tbody>';
 }
-function renderCfg(){$('#cstart').value=S.cfg.start||'';$('#ctime1').value=TM(0);$('#ctime2').value=TM(1);$('#calarm').value=S.cfg.alarm??30;$('#cremind').value=RM();$('#ckeep').value=String(keep()>=730?730:keep()>=365?365:182);$('#ptheme').value=S.cfg.theme||'auto';$('#aibox').style.display=$('#ptheme').value==='custom'?'':'none';$('#appth').value=S.cfg.appTheme||'auto';$('#anim').checked=S.cfg.anim===true||(S.cfg.anim!==false&&!rmq?.matches);renderPeriods();renderNotif();
+function renderCfg(){$('#cstart').value=S.cfg.start||'';$('#ctime1').value=TM(0);$('#ctime2').value=TM(1);$('#calarm').value=S.cfg.alarm??30;$('#cremind').value=RM();$('#ckeep').value=String(keep()>=730?730:keep()>=365?365:182);$('#ptheme').value=S.cfg.theme||'auto';$('#aibox').style.display=$('#ptheme').value==='custom'?'':'none';if($('#ptheme').value==='custom')fillEditor();$('#appth').value=S.cfg.appTheme||'auto';$('#anim').checked=S.cfg.anim===true||(S.cfg.anim!==false&&!rmq?.matches);renderPeriods();renderNotif();
   $('#secnote').textContent=mode==='db'?'Données enregistrées dans l\'espace protégé de cette appli : seul toi (propriétaire) peux les lire et les modifier, même si le lien circule. Aucun identifiant de jeu n\'est demandé ni stocké.'
     :'Mode hors ligne : les données restent dans ce navigateur uniquement. Fais des sauvegardes .json régulières (onglet Diffusion). Aucun identifiant de jeu n\'est demandé ni stocké.'}
 const at=k=>TM(k)?' ('+TM(k)+')':'';
@@ -748,9 +756,38 @@ async function drawPoster(kOver){
 let pv=0;
 async function renderPoster(){const id=++pv;const c=await drawPoster();if(id===pv)$('#pimg').src=c.toDataURL('image/png')}
 $('#pkind').addEventListener('change',renderPoster);$('#ddate').addEventListener('change',renderPoster);
-$('#ptheme').addEventListener('change',async()=>{S.cfg.theme=$('#ptheme').value;$('#aibox').style.display=S.cfg.theme==='custom'?'':'none';renderPoster();await saveCfg()});
+/* ---------- éditeur de thème personnalisé (toutes versions) ---------- */
+const TK=[['bg','Fond'],['panel','Cartes'],['ink','Texte'],['mut','Texte secondaire'],['a1','Conducteurs'],['a2','VIP']];
+const MOTIF_FR={none:'Aucun',grid:'Grille néon',snow:'Neige',stars:'Étoiles',confetti:'Confettis',notes:'Notes de musique',eggs:'Œufs',circles:'Cercles',sun:'Soleil',moon:'Lune',dots:'Points',stripes:'Bandes'};
+$('#tcols').innerHTML=TK.map(([k,l])=>`<label>${l}<input type="color" data-tk="${k}"></label>`).join('');
+$('#tmotif').innerHTML=Object.entries(MOTIF_FR).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+if(window.claude?.use)$('#aiwrap').hidden=false;
+function ensureCustom(){if(!okTheme(S.cfg.custom)){const b=THEMES[seasonOf(today())]||THEMES.cyber;S.cfg.custom=okTheme({...b,title:'',tag:b.tag})}return S.cfg.custom}
+function fillEditor(){if(!$('#tbase').options.length)$('#tbase').innerHTML=Object.keys(THEMES).map(k=>`<option value="${k}">${esc(TNAMES[k]||k)}</option>`).join('');if($('#aibox').contains(document.activeElement))return;const t=ensureCustom();
+  for(const [k] of TK)$(`[data-tk="${k}"]`).value=t[k];$('#ttitle').value=t.title||'';$('#ttitle').placeholder=TT();$('#ttag').value=t.tag||'';$('#tmotif').value=t.motif}
+let tSave=0,tDraw=0;
+function readEditor(){const o={motif:$('#tmotif').value,title:$('#ttitle').value,tag:$('#ttag').value};for(const [k] of TK)o[k]=$(`[data-tk="${k}"]`).value;
+  const t=okTheme(o);if(!t)return;S.cfg.custom=t;S.cfg.theme='custom';$('#ptheme').value='custom';
+  clearTimeout(tDraw);tDraw=setTimeout(renderPoster,120);clearTimeout(tSave);tSave=setTimeout(()=>saveCfg(),900)}
+$('#aibox').addEventListener('input',e=>{if(e.target.closest('#aiwrap'))return;readEditor()});
+$('#tbaseapply').addEventListener('click',()=>{const b=THEMES[$('#tbase').value];if(!b)return;S.cfg.custom=okTheme({...b,title:$('#ttitle').value,tag:b.tag});document.activeElement?.blur?.();fillEditor();readEditor()});
+/* palette tirée du logo : fond = teinte sombre dominante, accents = couleurs vives les plus présentes */
+function hx(r,g,b){return'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
+function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return hx(...A.map((v,i)=>v+(B[i]-v)*t))}
+$('#tlogo').addEventListener('click',()=>{try{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage($('#logo'),0,0,48,48);
+  const d=x.getImageData(0,0,48,48).data,px=[];for(let i=0;i<d.length;i+=4)if(d[i+3]>200){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/510,sat=mx?((mx-mn)/mx):0;
+    let h=0;if(mx!==mn){h=mx===r?(g-b)/(mx-mn):mx===g?2+(b-r)/(mx-mn):4+(r-g)/(mx-mn);h=(h*60+360)%360}px.push({r,g,b,l,sat,h})}
+  if(px.length<20)throw 0;const dark=px.filter(p=>p.l<.35);const avg=a=>a.reduce((s,p)=>[s[0]+p.r,s[1]+p.g,s[2]+p.b],[0,0,0]).map(v=>v/a.length);
+  const bgc=avg(dark.length>10?dark:px).map(v=>v*.55);const bg=hx(...bgc);
+  const viv=px.filter(p=>p.sat>.45&&p.l>.3&&p.l<.85),bins={};for(const p of viv){const k=Math.round(p.h/30)%12;(bins[k]=bins[k]||[]).push(p)}
+  const top=Object.entries(bins).sort((a,b)=>b[1].length-a[1].length);
+  const a1=top[0]?hx(...avg(top[0][1])):'#fcee0a';const far=top.find(([k])=>Math.min(Math.abs(k-top[0][0]),12-Math.abs(k-top[0][0]))>=3);
+  const a2=far?hx(...avg(far[1])):mix(a1,'#00e5ff',.7);const ink=lum(bg)>.4?'#14171c':'#ffffff';
+  S.cfg.custom=okTheme({bg,panel:mix(bg,'#ffffff',.08),ink,mut:mix(ink,bg,.35),a1,a2,title:$('#ttitle').value,tag:$('#ttag').value,motif:$('#tmotif').value||'none'});
+  document.activeElement?.blur?.();fillEditor();readEditor();flash($('#pmsg'),'Couleurs tirées du logo : ajuste-les si besoin.')}catch(e){flash($('#pmsg'),'Impossible de lire les couleurs du logo.',1)}});
+$('#ptheme').addEventListener('change',async()=>{S.cfg.theme=$('#ptheme').value;const c=S.cfg.theme==='custom';$('#aibox').style.display=c?'':'none';if(c){ensureCustom();fillEditor()}renderPoster();await saveCfg()});
 const blob=()=>new Promise(r=>(cv?cv.toBlob(r,'image/png'):r(null)));
-$('#pdl').addEventListener('click',async()=>{await drawPoster();const b=await blob();if(!b)return;save('affiche-trains-nmsl-'+($('#pkind').value)+'-'+($('#ddate').value||today())+'.png',b,$('#pmsg'))});
+$('#pdl').addEventListener('click',async()=>{await drawPoster();const b=await blob();if(!b)return;save('affiche-trains-'+SLUG()+'-'+($('#pkind').value)+'-'+($('#ddate').value||today())+'.png',b,$('#pmsg'))});
 $('#pcp').addEventListener('click',async()=>{const b=await blob();try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);flash($('#pmsg'),'Image copiée : colle-la dans Discord ou une messagerie.')}catch(e){flash($('#pmsg'),'Copie d\'image refusée ici : utilise Télécharger.',1)}});
 $('#pai').addEventListener('click',async()=>{const q=clean($('#pq').value).slice(0,60);if(!q){flash($('#pmsg'),'Décris d\'abord un thème.',1);return}
   const sample=window.claude?.use?await window.claude.use('sample'):null;if(!sample){flash($('#pmsg'),'Claude n\'est pas disponible dans cette vue.',1);return}
@@ -759,7 +796,7 @@ $('#pai').addEventListener('click',async()=>{const q=clean($('#pq').value).slice
 Réponds uniquement avec un objet JSON de cette forme :
 {"bg":"#rrggbb","panel":"#rrggbb","ink":"#rrggbb","mut":"#rrggbb","a1":"#rrggbb","a2":"#rrggbb","title":"…","tag":"…","motif":"snow"}
 Règles : bg = fond (sombre ou saturé) ; panel = fond des cartes, proche de bg mais distinct ; ink = texte principal très lisible sur panel ; mut = texte secondaire lisible sur bg et panel ; a1 = accent des conducteurs ; a2 = accent des VIP, bien distinct de a1 ; title = titre en français de 28 caractères maximum${AL()?' contenant '+AL():''} ; tag = sous-titre en français de 40 caractères maximum ; motif parmi snow, stars, dots, stripes, confetti, notes, eggs, circles, sun, moon, none.`,{modelTier:'quick'});
-    const t=okTheme(o);if(!t)throw{code:'invalid_json'};S.cfg.custom=t;S.cfg.theme='custom';$('#ptheme').value='custom';await saveCfg();await renderPoster();flash($('#pmsg'),'Thème « '+q+' » appliqué.')}
+    const t=okTheme(o);if(!t)throw{code:'invalid_json'};S.cfg.custom=t;S.cfg.theme='custom';$('#ptheme').value='custom';fillEditor();await saveCfg();await renderPoster();flash($('#pmsg'),'Thème « '+q+' » appliqué.')}
   catch(e){const m={not_granted:'Accès à Claude refusé pour cette appli.',rate_limited:'Trop de demandes, réessaie dans un moment.',refused:'Claude a refusé ce thème, essaie une autre description.',invalid_json:'Réponse inattendue, réessaie.'};flash($('#pmsg'),m[e?.code]||'Impossible de créer le thème pour l\'instant.',1)}
   finally{b.disabled=false}});
 
@@ -859,7 +896,7 @@ const CHANNEL='beta';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-11.4';
+const PAGEV='2026-12-11.5';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
