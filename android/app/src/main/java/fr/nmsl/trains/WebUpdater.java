@@ -25,6 +25,18 @@ final class WebUpdater {
 
     static final String UPDATE_URL =
             "https://raw.githubusercontent.com/Scorpion9582/trains-nmsl/main/web/index.html";
+    /** Canal de test : nouvelles versions à vérifier avant leur diffusion à tout le monde. */
+    static final String BETA_URL =
+            "https://raw.githubusercontent.com/Scorpion9582/trains-nmsl/main/web/beta/index.html";
+
+    static String channel(Context c) {
+        return c.getSharedPreferences("web_updater", Context.MODE_PRIVATE).getString("channel", "stable");
+    }
+
+    static void setChannel(Context c, String ch) {
+        c.getSharedPreferences("web_updater", Context.MODE_PRIVATE).edit()
+                .putString("channel", "beta".equals(ch) ? "beta" : "stable").apply();
+    }
     private static final int MAX_BYTES = 4 * 1024 * 1024;
 
     private WebUpdater() { }
@@ -57,7 +69,7 @@ final class WebUpdater {
     static void check(final Activity activity, final Runnable onUpdated) {
         new Thread(() -> {
             try {
-                byte[] fresh = download();
+                byte[] fresh = download("beta".equals(channel(activity)) ? BETA_URL : UPDATE_URL);
                 if (!valid(fresh)) return;
                 byte[] current = currentPage(activity);
                 if (current != null && Arrays.equals(sha(fresh), sha(current))) return;
@@ -74,8 +86,8 @@ final class WebUpdater {
         }, "web-updater").start();
     }
 
-    private static byte[] download() throws Exception {
-        HttpURLConnection con = (HttpURLConnection) new URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection();
+    private static byte[] download(String url) throws Exception {
+        HttpURLConnection con = (HttpURLConnection) new URL(url + "?t=" + System.currentTimeMillis()).openConnection();
         con.setConnectTimeout(8000);
         con.setReadTimeout(15000);
         con.setUseCaches(false);

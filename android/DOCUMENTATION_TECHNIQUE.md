@@ -150,3 +150,30 @@ Pour tester un changement du moteur, on peut extraire `simulate` dans Node et co
 - **La page** : au lancement, `WebUpdater` télécharge `web/index.html` depuis le dépôt GitHub `Scorpion9582/trains-nmsl` (branche `main`). Le fichier est vérifié : début `<!DOCTYPE html>`, titre « Trains NMSL », présence du pont Android, fin `</html>`, taille entre 20 Ko et 4 Mo. S'il est valide et différent, il est enregistré dans le stockage privé de l'appli et servi à la même adresse (`/assets/www/index.html`), donc les données sont conservées. Si l'appli vient d'être lancée, la page est rechargée tout de suite ; sinon la mise à jour s'applique au lancement suivant. Sans réseau, la dernière version reste utilisée.
 - **L'APK** : le workflow GitHub Actions `.github/workflows/apk.yml` compile l'APK à chaque modification de `android/` et le publie dans la release `apk`. Lien permanent : `https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk`. Numéro de version : 100 + numéro de build GitHub ; une compilation sur PC donne 3.
 - **Signature** : PC et GitHub signent avec la même clé (`android/nmsl.keystore`), donc chaque APK s'installe par-dessus le précédent sans perdre les données. La clé est dans le dépôt public : n'installe des APK que depuis le lien ci-dessus.
+
+## 12. Canaux bêta et stable
+
+| Fichier | Rôle |
+|---|---|
+| `src/app.html` | Source de travail de l'appli (version la plus récente). |
+| `web/beta/index.html`, `docs/beta/index.html` | Canal **bêta** : nouveautés à tester. |
+| `web/index.html`, `docs/app/index.html` | Canal **stable** : version diffusée à tous. |
+
+- `python3 tools/publish.py beta` publie `src/app.html` en bêta.
+- `python3 tools/publish.py stable` diffuse à tous la version bêta validée.
+- Le script vérifie les repères attendus par les APK (`train-manager-page`, ancien titre en commentaire, pont Android) et fixe la constante `CHANNEL` de la page (badge « BÊTA » en bêta).
+- **APK** : *Réglages → Notifications → Canal de mise à jour*. L'appli télécharge alors `web/beta/index.html` au lieu de `web/index.html`. Les données sont partagées entre les deux canaux (même adresse interne), ce qui permet de tester avec ses vraies données.
+- **Web** : `…/app/` pour la version stable, `…/beta/` pour la bêta. Attention : sur le web, ces deux adresses ont des stockages séparés.
+
+## 13. Site (GitHub Pages, dossier `docs/`)
+
+- `python3 tools/site.py` génère l'accueil, la politique de confidentialité, les conditions et les mentions légales à partir de `CONFIG` (éditeur, e-mail, lien de soutien).
+- `docs/manifest.webmanifest` et les icônes permettent l'ajout à l'écran d'accueil (iPhone, Android, PC).
+- Dans la page de l'appli, `APPCFG` contient les mêmes informations (contact, soutien, adresse du site) : les deux doivent rester cohérents.
+
+## 14. À propos, soutien, contact
+
+- *Réglages → À propos* : version, mention « outil non officiel », soutien, contact, liens légaux, copyright.
+- Contact : liens `mailto:` vers `adresse+bug@…`, `adresse+idee@…` ou l'adresse simple, avec un modèle de message et des infos techniques (versions, système, langue, écran, nombre de membres, jamais les pseudos).
+- Rappel de soutien : au plus une fois tous les 30 jours, à partir de la 8e ouverture, avec « Plus tard » et « Ne plus afficher » ; uniquement si un lien de soutien est configuré.
+- Bandeau « nouvelle version de l'appli Android » : comparaison du numéro de build de l'APK installé avec la release `apk` de GitHub.

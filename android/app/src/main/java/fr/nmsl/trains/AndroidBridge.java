@@ -40,6 +40,19 @@ public class AndroidBridge {
         activity.runOnUiThread(() -> Toast.makeText(activity, msg, Toast.LENGTH_LONG).show());
     }
 
+    /** Canal de mise à jour de la page : "stable" ou "beta". */
+    @JavascriptInterface
+    public String getChannel() {
+        return WebUpdater.channel(activity);
+    }
+
+    @JavascriptInterface
+    public void setChannel(String channel) {
+        WebUpdater.setChannel(activity, channel);
+        activity.runOnUiThread(activity::refreshFromChannel);
+        toast("beta".equals(channel) ? "Passage en bêta : téléchargement…" : "Retour en version stable : téléchargement…");
+    }
+
     /** Version de l'APK installé, par ex. "1.2 (103)". */
     @JavascriptInterface
     public String appVersion() {

@@ -136,6 +136,15 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Appelé par le pont JavaScript après un changement de canal : télécharge la version du canal et recharge. */
+    void refreshFromChannel() {
+        WebUpdater.check(this, () -> {
+            if (webView == null) return;
+            webView.reload();
+            Toast.makeText(this, "Version " + ("beta".equals(WebUpdater.channel(this)) ? "bêta" : "stable") + " chargée", Toast.LENGTH_SHORT).show();
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
