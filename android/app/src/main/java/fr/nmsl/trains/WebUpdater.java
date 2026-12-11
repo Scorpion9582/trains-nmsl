@@ -2,6 +2,7 @@ package fr.nmsl.trains;
 
 import android.app.Activity;
 import android.content.Context;
+import android.os.Build;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -32,6 +33,24 @@ final class WebUpdater {
     static File updatedPage(Context c) {
         File f = new File(new File(c.getFilesDir(), "www"), "index.html");
         return f.isFile() && f.length() > 0 ? f : null;
+    }
+
+    /**
+     * Après installation d'un nouvel APK, la page qu'il contient est plus récente que l'ancienne copie
+     * téléchargée : on supprime cette copie pour ne pas masquer la version de l'APK.
+     */
+    static void dropStaleCopy(Context c) {
+        try {
+            long code = Build.VERSION.SDK_INT >= 28
+                    ? c.getPackageManager().getPackageInfo(c.getPackageName(), 0).getLongVersionCode()
+                    : c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+            android.content.SharedPreferences p = c.getSharedPreferences("web_updater", Context.MODE_PRIVATE);
+            if (p.getLong("apk", -1) != code) {
+                File f = new File(new File(c.getFilesDir(), "www"), "index.html");
+                if (f.exists()) f.delete();
+                p.edit().putLong("apk", code).apply();
+            }
+        } catch (Exception ignored) { }
     }
 
     /** Lance la vérification en arrière-plan ; onUpdated est appelé sur le fil principal si une nouvelle version a été installée. */
@@ -84,7 +103,7 @@ final class WebUpdater {
         if (b == null || b.length < 20000) return false;
         String s = new String(b, StandardCharsets.UTF_8);
         return s.startsWith("<!DOCTYPE html>")
-                && s.contains("<title>Trains NMSL</title>")
+                && (s.contains("name=\"train-manager-page\"") || s.contains("<title>Trains NMSL</title>"))
                 && s.contains("AndroidBridge")
                 && s.trim().endsWith("</html>");
     }

@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         NotificationHelper.ensureChannel(this);
 
+        WebUpdater.dropStaleCopy(this);
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF1A1F25);
         setContentView(webView);
