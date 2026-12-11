@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = {
     "publisher": "Scorpion9582",
-    "email": "",            # adresse de contact publique, ex. railly.app@gmail.com
+    "email": "support.railly@gmail.com",  # adresse de contact publique
     "kofi": "",             # lien de soutien, ex. https://ko-fi.com/railly
     "updated": "11 décembre 2026",
     "apk": "https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk",

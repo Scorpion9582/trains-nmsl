@@ -857,9 +857,9 @@ function tick(){if(nstate!=='granted'||!isDate(S.cfg.start)||!S.members.length)r
     if(now>=r.at&&now<r.at+60*60000&&!notified.has(key)){markN(key);dk.notification.show({body:(r.title+' : '+r.body).slice(0,300)}).catch(()=>{})}}}
 const CHANNEL='dev';
 /* Réglages de l'éditeur : à compléter */
-const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'',kofi:'',form:'',
+const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-11.3';
+const PAGEV='2026-12-11.4';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
