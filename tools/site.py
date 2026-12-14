@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = {
     "publisher": "Scorpion9582",
     "email": "support.railly@gmail.com",  # adresse de contact publique
-    "kofi": "",             # lien de soutien, ex. https://ko-fi.com/railly
+    "kofi": "https://ko-fi.com/railly75013",  # lien de soutien, ex. https://ko-fi.com/railly
     "updated": "11 décembre 2026",  # date des documents légaux
     "apk": "https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk",
     "repo": "https://github.com/Scorpion9582/trains-nmsl",
