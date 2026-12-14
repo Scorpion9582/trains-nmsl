@@ -270,6 +270,10 @@ def mentions(c):
 # Nouveautés : la plus récente en premier. Ajouter une entrée à chaque mise à jour diffusée en stable.
 CHANGES = [
     ("14 décembre 2026", [
+        "Règles de rotation : réserve le rôle de conducteur ou de VIP à certains rangs (R4 et R5 par exemple), dans Réglages.",
+        "Un membre peut être exclu des tours sans quitter la liste, perdre un tour sans être replanifié, ou être signalé « pas venu ».",
+        "Import de la liste des membres depuis des captures d'écran du jeu (onglet Membres), à vérifier avant d'importer.",
+        "Widget Android : les trains du jour sur l'écran d'accueil (appui long sur l'écran d'accueil › Widgets › Railly). Nécessite le dernier APK.",
         "Railly est maintenant disponible en anglais, espagnol, allemand, italien et portugais, avec une langue à part pour les messages, vignettes et rappels (Réglages › Langue).",
         "Sauvegarde automatique chaque semaine : sur Android, dans Téléchargements › Railly (les 4 dernières sont gardées) ; sur iPhone et ordinateur, un rappel. Nécessite le dernier APK.",
         "Encadré « Quoi de neuf ? » au lancement après une mise à jour.",
@@ -360,6 +364,15 @@ def guide(c):
 <li>Les jours passés sont figés : modifier la liste ne change jamais ce qui a déjà eu lieu.</li>
 </ul>
 
+<h2 id="regles">5 bis. Rangs, règles, sanctions, captures et widget</h2>
+<ul>
+<li><strong>Rangs et règles</strong> : règle le rang de chaque membre (R1 à R5) dans l'onglet <kbd>Membres</kbd>, puis <kbd>Réglages</kbd> → <em>Règles de rotation</em> pour réserver le rôle de conducteur et/ou de VIP à certains rangs (par exemple R4 et R5).</li>
+<li><strong>Exclure des tours</strong> : le membre reste dans la liste mais n'est plus planifié. <kbd>Remettre dans les tours</kbd> le replace en fin de rotation.</li>
+<li><strong>Tour perdu</strong> : sur un jour, <kbd>Remplacer</kbd> → <em>Retirer du tour, sans le replanifier</em>. Son tour compte comme fait, le suivant prend la place.</li>
+<li><strong>Pas venu</strong> : sur un jour passé, <kbd>Remplacer</kbd> → <em>Signaler : n'est pas venu</em>. Le compteur apparaît dans la liste des membres et l'historique.</li>
+<li><strong>Import par captures d'écran</strong> : onglet <kbd>Membres</kbd> → choisis des captures de la liste des membres du jeu. Les pseudos (et rangs) sont lus puis ajoutés au champ de texte : vérifie-les toujours, le R5 affiché à part en haut du jeu n'est souvent pas lu.</li>
+<li><strong>Widget Android</strong> : appui long sur l'écran d'accueil → <em>Widgets</em> → Railly. Il affiche les trains du jour, se met à jour une fois par jour et quand tu ouvres l'appli : il ne consomme quasiment pas de batterie.</li>
+</ul>
 <h2 id="diffuser">6. Messages, affiches et calendriers</h2>
 <ul>
 <li><strong>Messages</strong> : onglet <kbd>Diffusion</kbd> → message d'un jour ou <kbd>Copier les 7 jours suivants</kbd>.</li>

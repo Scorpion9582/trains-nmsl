@@ -105,10 +105,18 @@ public class MainActivity extends Activity {
                 fileCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
-                        "text/csv", "text/comma-separated-values", "text/plain",
-                        "application/json", "application/octet-stream"});
+                boolean images = false;
+                for (String t : params.getAcceptTypes()) if (t != null && t.contains("image/")) images = true;
+                if (images) {
+                    intent.setType("image/*");
+                } else {
+                    intent.setType("*/*");
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                            "text/csv", "text/comma-separated-values", "text/plain",
+                            "application/json", "application/octet-stream"});
+                }
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 try {
                     startActivityForResult(Intent.createChooser(intent, Tr.t(MainActivity.this, "Choisir un fichier")), REQ_FILE);
                 } catch (Exception e) {
@@ -150,8 +158,14 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_FILE && fileCallback != null) {
             Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
-                result = new Uri[]{data.getData()};
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null && data.getClipData().getItemCount() > 0) {
+                    int n = Math.min(12, data.getClipData().getItemCount());
+                    result = new Uri[n];
+                    for (int i = 0; i < n; i++) result[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[]{data.getData()};
+                }
             }
             fileCallback.onReceiveValue(result);
             fileCallback = null;

@@ -3,4 +3,5 @@
     <string name="app_name">Railly</string>
     <string name="channel_name">Train reminders</string>
     <string name="channel_desc">Reminder before each alliance train</string>
+    <string name="widget_desc">Today's alliance trains</string>
 </resources>

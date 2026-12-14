@@ -56,6 +56,13 @@ public class AndroidBridge {
         toast(Tr.t(activity, "beta".equals(channel) ? "Passage en bêta : téléchargement…" : "Retour en version stable : téléchargement…"));
     }
 
+    /** Données du widget « trains du jour » (7 prochains jours, textes déjà traduits). */
+    @JavascriptInterface
+    public void setWidget(String json) {
+        if (json == null || json.length() > 50000) return;
+        TrainsWidget.save(activity.getApplicationContext(), json);
+    }
+
     /** Langue choisie dans l'appli (pour les textes natifs). */
     @JavascriptInterface
     public void setLang(String l) {

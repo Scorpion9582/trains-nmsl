@@ -27,7 +27,7 @@ IGNORE = [r".*\.(html|csv|ics|png|json)$", r"^(application|image|text)/.*", r"^(
           r"^[a-z]{2}-[A-Z]{2}$", r"^nmsl/.*", r"^(bar v|ed rep|mini dan|role r[cv]|rep:|px serif|data:image/webp|mailto:|ly|Rail|Railly|Railly –|Scorpion9582|Claude|Last War|OK|Logo|Tag|NMSL|Signal|Halloween|Version|Mode|Enter|Escape|BÊTA)$",
           r"^(Français|English|Español|Deutsch|Italiano|Português)$", r".*@.*\.com$", r"^(Page|Système|Stockage|Membres|Langue|Écran|Version|Appli Android) :$",
           r"^Railly – infos techniques$", r"^synchronisé$", r".*caractères maximum.*", r"^; tag = .*", r"^du jeu mobile.*", r"^une affiche de planning pour l$",
-          r"^Tu crées le thème visuel.*", r"^».*", r"^de joueurs$", r"^· appli Android$", r"^Railly – Alliance Train Manager$", r"^<a href=\"#planning\".*", r".*\|\|.*", r"^[a-z]\.[a-z]+$", r".*\)\.\w+.*"]
+          r"^Tu crées le thème visuel.*", r"^».*", r"^de joueurs$", r"^· appli Android$", r"^Railly – Alliance Train Manager$", r"^<a href=\"#planning\".*", r".*\|\|.*", r"^[a-z]\.[a-z]+$", r".*\)\.\w+.*", r"(?s).*\n.*"]
 
 
 def call_keys(js):
@@ -75,7 +75,7 @@ def code_keys(s):
         for part in re.split(r"<[^>]+>|\u0000", body):
             out.add(part.replace("\\'", "'"))
     # textes HTML dans les gabarits, y compris imbriqués : >texte<
-    for m in re.finditer(r">([^<>`$\"{};=\n]{2,}?)<", js):
+    for m in re.finditer(r">([^<>`$\"{};=\n\r(]{2,}?)<", js):
         out.add(m.group(1).replace("\\'", "'"))
     keys = call_keys(js) | set(EXTRA)
     for v in out:

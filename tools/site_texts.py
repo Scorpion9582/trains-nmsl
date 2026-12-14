@@ -38,6 +38,10 @@ UI = {
 CHANGES = {
     "en": [
         ("December 14, 2026", [
+            "Rotation rules: restrict the conductor or VIP role to some ranks (R4 and R5 for example), in Settings.",
+            "A member can be excluded from turns without leaving the list, lose a turn without being rescheduled, or be reported as a no-show.",
+            "Import the member list from in-game screenshots (Members tab), to check before importing.",
+            "Android widget: today's trains on the home screen (long press on the home screen › Widgets › Railly). Requires the latest APK.",
             "Railly is now available in English, Spanish, German, Italian and Portuguese, with a separate language for messages, cards and reminders (Settings › Language).",
             "Weekly automatic backup: on Android, in Downloads › Railly (the last 4 are kept); on iPhone and computer, a reminder. Requires the latest APK.",
             "“What's new?” box at launch after an update.",
@@ -62,6 +66,10 @@ CHANGES = {
     ],
     "es": [
         ("14 de diciembre de 2026", [
+            "Reglas de rotación: reserva el rol de conductor o de VIP a algunos rangos (R4 y R5 por ejemplo), en Ajustes.",
+            "Un miembro puede excluirse de los turnos sin salir de la lista, perder un turno sin reprogramarse, o señalarse como «no se presentó».",
+            "Importa la lista de miembros desde capturas de pantalla del juego (pestaña Miembros), para revisar antes de importar.",
+            "Widget de Android: los trenes del día en la pantalla de inicio (pulsación larga en la pantalla de inicio › Widgets › Railly). Requiere el último APK.",
             "Railly ya está disponible en inglés, español, alemán, italiano y portugués, con un idioma aparte para los mensajes, tarjetas y avisos (Ajustes › Idioma).",
             "Copia de seguridad automática cada semana: en Android, en Descargas › Railly (se guardan las 4 últimas); en iPhone y ordenador, un recordatorio. Requiere el último APK.",
             "Recuadro «¿Qué hay de nuevo?» al abrir la app tras una actualización.",
@@ -86,6 +94,10 @@ CHANGES = {
     ],
     "de": [
         ("14. Dezember 2026", [
+            "Rotationsregeln: beschränke die Rolle Zugführer oder VIP auf bestimmte Ränge (zum Beispiel R4 und R5), in den Einstellungen.",
+            "Ein Mitglied kann von Einsätzen ausgeschlossen werden, ohne die Liste zu verlassen, einen Einsatz ohne Neuplanung verlieren oder als „nicht erschienen“ gemeldet werden.",
+            "Import der Mitgliederliste aus Screenshots des Spiels (Tab Mitglieder), vor dem Import zu prüfen.",
+            "Android-Widget: die Züge des Tages auf dem Startbildschirm (Startbildschirm lange drücken › Widgets › Railly). Erfordert die neueste APK.",
             "Railly gibt es jetzt auf Englisch, Spanisch, Deutsch, Italienisch und Portugiesisch, mit einer eigenen Sprache für Nachrichten, Bildkarten und Erinnerungen (Einstellungen › Sprache).",
             "Wöchentliche automatische Sicherung: auf Android in Downloads › Railly (die letzten 4 bleiben erhalten); auf iPhone und Computer eine Erinnerung. Erfordert die neueste APK.",
             "Hinweis „Was ist neu?“ beim Start nach einem Update.",
@@ -110,6 +122,10 @@ CHANGES = {
     ],
     "it": [
         ("14 dicembre 2026", [
+            "Regole di rotazione: riserva il ruolo di conducente o di VIP ad alcuni ranghi (R4 e R5 per esempio), in Impostazioni.",
+            "Un membro può essere escluso dai turni senza lasciare la lista, perdere un turno senza essere riprogrammato, o essere segnalato «non si è presentato».",
+            "Importa la lista dei membri da screenshot del gioco (scheda Membri), da controllare prima di importare.",
+            "Widget Android: i treni del giorno nella schermata Home (pressione lunga sulla schermata Home › Widget › Railly). Richiede l'ultimo APK.",
             "Railly è ora disponibile in inglese, spagnolo, tedesco, italiano e portoghese, con una lingua a parte per messaggi, schede e promemoria (Impostazioni › Lingua).",
             "Backup automatico ogni settimana: su Android, in Download › Railly (si tengono gli ultimi 4); su iPhone e computer, un promemoria. Richiede l'ultimo APK.",
             "Riquadro «Cosa c'è di nuovo?» all'avvio dopo un aggiornamento.",
@@ -134,6 +150,10 @@ CHANGES = {
     ],
     "pt": [
         ("14 de dezembro de 2026", [
+            "Regras de rodízio: reserve o papel de condutor ou de VIP a alguns cargos (R4 e R5, por exemplo), em Configurações.",
+            "Um membro pode ser excluído dos turnos sem sair da lista, perder um turno sem ser reagendado ou ser informado como «não compareceu».",
+            "Importação da lista de membros a partir de capturas de tela do jogo (aba Membros), para conferir antes de importar.",
+            "Widget Android: os trens do dia na tela de início (toque longo na tela de início › Widgets › Railly). Requer o APK mais recente.",
             "O Railly agora está disponível em inglês, espanhol, alemão, italiano e português, com um idioma separado para mensagens, cartões e lembretes (Configurações › Idioma).",
             "Backup automático toda semana: no Android, em Downloads › Railly (os 4 últimos ficam guardados); no iPhone e no computador, um lembrete. Requer o APK mais recente.",
             "Quadro “O que há de novo?” ao abrir depois de uma atualização.",

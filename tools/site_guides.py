@@ -39,6 +39,15 @@ GUIDE = {
 <li><strong>Player history</strong>: type their name in the search of the Members tab to see their turns and next turns.</li>
 <li>Past days are locked: changing the list never changes what has already happened.</li>
 </ul>
+<h2 id="rules">5b. Ranks, rules, penalties, screenshots and widget</h2>
+<ul>
+<li><strong>Ranks and rules</strong>: set each member's rank (R1 to R5) in the <kbd>Members</kbd> tab, then <kbd>Settings</kbd> → <em>Rotation rules</em> to restrict the conductor and/or VIP role to some ranks (for example R4 and R5).</li>
+<li><strong>Exclude from turns</strong>: the member stays in the list but is no longer scheduled. <kbd>Put back in turns</kbd> adds them back at the end of the rotation.</li>
+<li><strong>Lost turn</strong>: on a day, <kbd>Replace</kbd> → <em>Remove from the turn, without rescheduling</em>. Their turn counts as done, the next one takes the place.</li>
+<li><strong>No-show</strong>: on a past day, <kbd>Replace</kbd> → <em>Report: didn't show up</em>. The counter shows in the member list and history.</li>
+<li><strong>Import from screenshots</strong>: <kbd>Members</kbd> tab → pick screenshots of the in-game member list. Names (and ranks) are read and added to the text box: always check them, the R5 shown separately at the top in the game is often not read.</li>
+<li><strong>Android widget</strong>: long press on the home screen → <em>Widgets</em> → Railly. It shows today's trains, updates once a day and when you open the app: it uses almost no battery.</li>
+</ul>
 <h2 id="share">6. Messages, posters and calendars</h2>
 <ul>
 <li><strong>Messages</strong>: <kbd>Share</kbd> tab → message of a day or <kbd>Copy the next 7 days</kbd>.</li>
@@ -108,6 +117,15 @@ GUIDE = {
 <li><strong>Salida</strong>: <kbd>Retirar</kbd> en su línea. Pasa a <em>Antiguos miembros</em> con su historial; <kbd>Reincorporar</kbd> lo vuelve a poner en la rotación si regresa.</li>
 <li><strong>Historial de un jugador</strong>: escribe su nombre en la búsqueda de la pestaña Miembros para ver sus turnos y los próximos.</li>
 <li>Los días pasados están bloqueados: cambiar la lista nunca cambia lo que ya ocurrió.</li>
+</ul>
+<h2 id="rules">5 bis. Rangos, reglas, sanciones, capturas y widget</h2>
+<ul>
+<li><strong>Rangos y reglas</strong>: ajusta el rango de cada miembro (R1 a R5) en la pestaña <kbd>Miembros</kbd>, y luego <kbd>Ajustes</kbd> → <em>Reglas de rotación</em> para reservar el rol de conductor y/o VIP a algunos rangos (por ejemplo R4 y R5).</li>
+<li><strong>Excluir de los turnos</strong>: el miembro sigue en la lista pero ya no se planifica. <kbd>Volver a los turnos</kbd> lo pone de nuevo al final de la rotación.</li>
+<li><strong>Turno perdido</strong>: en un día, <kbd>Sustituir</kbd> → <em>Quitar del turno, sin reprogramarlo</em>. Su turno cuenta como hecho y el siguiente ocupa el lugar.</li>
+<li><strong>No se presentó</strong>: en un día pasado, <kbd>Sustituir</kbd> → <em>Señalar: no se presentó</em>. El contador aparece en la lista de miembros y en el historial.</li>
+<li><strong>Importar desde capturas</strong>: pestaña <kbd>Miembros</kbd> → elige capturas de la lista de miembros del juego. Los nombres (y rangos) se leen y se añaden al cuadro de texto: revísalos siempre, el R5 que aparece aparte arriba en el juego a menudo no se lee.</li>
+<li><strong>Widget de Android</strong>: pulsación larga en la pantalla de inicio → <em>Widgets</em> → Railly. Muestra los trenes del día, se actualiza una vez al día y al abrir la app: casi no gasta batería.</li>
 </ul>
 <h2 id="share">6. Mensajes, carteles y calendarios</h2>
 <ul>
@@ -179,6 +197,15 @@ GUIDE = {
 <li><strong>Verlauf eines Spielers</strong>: gib seinen Namen in die Suche im Tab Mitglieder ein, um seine Einsätze und nächsten Einsätze zu sehen.</li>
 <li>Vergangene Tage sind festgeschrieben: eine Änderung der Liste ändert nie, was schon passiert ist.</li>
 </ul>
+<h2 id="rules">5a. Ränge, Regeln, Strafen, Screenshots und Widget</h2>
+<ul>
+<li><strong>Ränge und Regeln</strong>: stelle den Rang jedes Mitglieds (R1 bis R5) im Tab <kbd>Mitglieder</kbd> ein, dann unter <kbd>Einstellungen</kbd> → <em>Rotationsregeln</em> die Rolle Zugführer und/oder VIP auf bestimmte Ränge beschränken (zum Beispiel R4 und R5).</li>
+<li><strong>Von Einsätzen ausschließen</strong>: das Mitglied bleibt in der Liste, wird aber nicht mehr eingeplant. <kbd>Wieder einplanen</kbd> reiht es am Ende der Rotation wieder ein.</li>
+<li><strong>Verfallener Einsatz</strong>: an einem Tag <kbd>Vertreten</kbd> → <em>Aus dem Einsatz nehmen, ohne Neuplanung</em>. Sein Einsatz zählt als erledigt, der Nächste rückt nach.</li>
+<li><strong>Nicht erschienen</strong>: an einem vergangenen Tag <kbd>Vertreten</kbd> → <em>Melden: nicht erschienen</em>. Der Zähler erscheint in der Mitgliederliste und im Verlauf.</li>
+<li><strong>Import aus Screenshots</strong>: Tab <kbd>Mitglieder</kbd> → Screenshots der Mitgliederliste aus dem Spiel wählen. Namen (und Ränge) werden gelesen und ins Textfeld eingefügt: prüfe sie immer, der R5, der im Spiel getrennt oben steht, wird oft nicht erkannt.</li>
+<li><strong>Android-Widget</strong>: Startbildschirm lange drücken → <em>Widgets</em> → Railly. Es zeigt die Züge des Tages, aktualisiert sich einmal täglich und beim Öffnen der App: es verbraucht fast keinen Akku.</li>
+</ul>
 <h2 id="share">6. Nachrichten, Plakate und Kalender</h2>
 <ul>
 <li><strong>Nachrichten</strong>: Tab <kbd>Teilen</kbd> → Nachricht eines Tages oder <kbd>Die nächsten 7 Tage kopieren</kbd>.</li>
@@ -249,6 +276,15 @@ GUIDE = {
 <li><strong>Storico di un giocatore</strong>: scrivi il suo nome nella ricerca della scheda Membri per vedere i suoi turni e i prossimi.</li>
 <li>I giorni passati sono bloccati: modificare la lista non cambia mai ciò che è già successo.</li>
 </ul>
+<h2 id="rules">5 bis. Ranghi, regole, sanzioni, screenshot e widget</h2>
+<ul>
+<li><strong>Ranghi e regole</strong>: imposta il rango di ogni membro (da R1 a R5) nella scheda <kbd>Membri</kbd>, poi <kbd>Impostazioni</kbd> → <em>Regole di rotazione</em> per riservare il ruolo di conducente e/o di VIP ad alcuni ranghi (per esempio R4 e R5).</li>
+<li><strong>Escludere dai turni</strong>: il membro resta nella lista ma non viene più programmato. <kbd>Rimetti nei turni</kbd> lo rimette in fondo alla rotazione.</li>
+<li><strong>Turno perso</strong>: su un giorno, <kbd>Sostituisci</kbd> → <em>Togli dal turno, senza riprogrammarlo</em>. Il suo turno conta come fatto e il successivo prende il posto.</li>
+<li><strong>Non si è presentato</strong>: su un giorno passato, <kbd>Sostituisci</kbd> → <em>Segnala: non si è presentato</em>. Il contatore compare nella lista dei membri e nello storico.</li>
+<li><strong>Importazione da screenshot</strong>: scheda <kbd>Membri</kbd> → scegli gli screenshot della lista dei membri del gioco. I nomi (e i ranghi) vengono letti e aggiunti alla casella di testo: controllali sempre, l'R5 mostrato a parte in alto nel gioco spesso non viene letto.</li>
+<li><strong>Widget Android</strong>: pressione lunga sulla schermata Home → <em>Widget</em> → Railly. Mostra i treni del giorno, si aggiorna una volta al giorno e quando apri l'app: non consuma quasi batteria.</li>
+</ul>
 <h2 id="share">6. Messaggi, locandine e calendari</h2>
 <ul>
 <li><strong>Messaggi</strong>: scheda <kbd>Condividi</kbd> → messaggio di un giorno o <kbd>Copia i prossimi 7 giorni</kbd>.</li>
@@ -318,6 +354,15 @@ GUIDE = {
 <li><strong>Saída</strong>: <kbd>Remover</kbd> na linha dele. Ele vai para <em>Ex-membros</em> com o histórico; <kbd>Reintegrar</kbd> o coloca de volta no rodízio se ele voltar.</li>
 <li><strong>Histórico de um jogador</strong>: digite o nome na busca da aba Membros para ver os turnos dele e os próximos.</li>
 <li>Os dias passados ficam travados: mudar a lista nunca altera o que já aconteceu.</li>
+</ul>
+<h2 id="rules">5 bis. Cargos, regras, punições, capturas e widget</h2>
+<ul>
+<li><strong>Cargos e regras</strong>: defina o cargo de cada membro (R1 a R5) na aba <kbd>Membros</kbd>, depois <kbd>Configurações</kbd> → <em>Regras de rodízio</em> para reservar o papel de condutor e/ou VIP a alguns cargos (por exemplo R4 e R5).</li>
+<li><strong>Excluir dos turnos</strong>: o membro continua na lista mas não é mais escalado. <kbd>Voltar aos turnos</kbd> o coloca de novo no fim do rodízio.</li>
+<li><strong>Turno perdido</strong>: em um dia, <kbd>Substituir</kbd> → <em>Tirar do turno, sem reagendar</em>. O turno dele conta como feito e o próximo assume o lugar.</li>
+<li><strong>Não compareceu</strong>: em um dia passado, <kbd>Substituir</kbd> → <em>Informar: não compareceu</em>. O contador aparece na lista de membros e no histórico.</li>
+<li><strong>Importar por capturas</strong>: aba <kbd>Membros</kbd> → escolha capturas da lista de membros do jogo. Os nomes (e cargos) são lidos e adicionados à caixa de texto: confira sempre, o R5 mostrado à parte no topo do jogo muitas vezes não é lido.</li>
+<li><strong>Widget Android</strong>: toque longo na tela de início → <em>Widgets</em> → Railly. Mostra os trens do dia, atualiza uma vez por dia e quando você abre o app: quase não gasta bateria.</li>
 </ul>
 <h2 id="share">6. Mensagens, pôsteres e calendários</h2>
 <ul>

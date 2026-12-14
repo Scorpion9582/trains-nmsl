@@ -2,4 +2,5 @@
 <resources>
     <string name="channel_name">Promemoria dei treni</string>
     <string name="channel_desc">Promemoria prima di ogni treno dell\'alleanza</string>
+    <string name="widget_desc">Treni di oggi dell\'alleanza</string>
 </resources>

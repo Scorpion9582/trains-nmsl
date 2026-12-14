@@ -32,6 +32,7 @@ final class Tr {
         p("Retour en version stable : téléchargement…", "Back to stable: downloading…", "Vuelta a la versión estable: descargando…", "Zurück zur stabilen Version: wird geladen…", "Ritorno alla versione stabile: download…", "Voltando à versão estável: baixando…");
         p("Version bêta chargée", "Beta version loaded", "Versión beta cargada", "Beta-Version geladen", "Versione beta caricata", "Versão beta carregada");
         p("Version stable chargée", "Stable version loaded", "Versión estable cargada", "Stabile Version geladen", "Versione stabile caricata", "Versão estável carregada");
+        p("Ouvre Railly pour afficher les trains du jour.", "Open Railly to show today's trains.", "Abre Railly para ver los trenes de hoy.", "Öffne Railly, um die heutigen Züge anzuzeigen.", "Apri Railly per vedere i treni di oggi.", "Abra o Railly para ver os trens de hoje.");
         p("Rappels des trains", "Train reminders", "Avisos de los trenes", "Zug-Erinnerungen", "Promemoria dei treni", "Lembretes dos trens");
     }
 
