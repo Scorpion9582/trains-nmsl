@@ -53,7 +53,7 @@ def call_keys(js):
     return keys
 
 
-EXTRA = ["conducteur", "actif", "figé", "modifié", "Membre", "Thème", "Du", "Au", "Actif", "Motif"]
+EXTRA = ["conducteur", "actif", "figé", "modifié", "Membre", "Thème", "Du", "Au", "Actif", "Motif", "(page en anglais)"]
 
 
 def code_keys(s):
