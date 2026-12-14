@@ -16,22 +16,32 @@ android {
     }
 
     // Même clé de signature sur le PC et sur GitHub : chaque nouvel APK s'installe par-dessus l'ancien
+    // Clé de signature privée : jamais dans le dépôt.
+    // GitHub Actions : secrets RAILLY_KEYSTORE (base64) et RAILLY_KEY_PASSWORD.
+    // PC : fichier android/keystore.properties (ignoré par git), voir README.
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+    def ksPath = System.getenv('RAILLY_KEYSTORE_FILE') ?: ksProps['storeFile']
+    def ksPass = System.getenv('RAILLY_KEY_PASSWORD') ?: ksProps['password']
     signingConfigs {
-        nmsl {
-            storeFile rootProject.file('nmsl.keystore')
-            storePassword 'nmsltrains'
-            keyAlias 'nmsl'
-            keyPassword 'nmsltrains'
+        railly {
+            if (ksPath && ksPass) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias 'railly'
+                keyPassword ksPass
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.nmsl
+            signingConfig (ksPath && ksPass ? signingConfigs.railly : signingConfigs.debug)
         }
         release {
             minifyEnabled false
-            signingConfig signingConfigs.nmsl
+            signingConfig (ksPath && ksPass ? signingConfigs.railly : signingConfigs.debug)
         }
     }
 

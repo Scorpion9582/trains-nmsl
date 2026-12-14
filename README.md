@@ -13,3 +13,18 @@ Aucune donnée de l'alliance n'est stockée dans ce dépôt : la liste des membr
 **Site :** https://scorpion9582.github.io/trains-nmsl/ (version web stable : `/app/`, bêta : `/beta/`).
 
 **Canaux :** `src/app.html` → `python3 tools/publish.py beta` (tests) → `python3 tools/publish.py stable` (tout le monde). Voir `android/DOCUMENTATION_TECHNIQUE.md`.
+
+## Signature de l'APK
+
+La clé de signature privée n'est **jamais** dans le dépôt.
+
+- **GitHub Actions** : deux secrets du dépôt (*Settings → Secrets and variables → Actions*) : `RAILLY_KEYSTORE` (la clé en base64) et `RAILLY_KEY_PASSWORD`. Sans eux, la compilation s'arrête et l'APK en ligne reste inchangé.
+- **Compilation sur PC** : place la clé `railly-release.jks` dans `android/` et crée `android/keystore.properties` (ignoré par git) :
+
+  ```
+  storeFile=../railly-release.jks
+  password=LE_MOT_DE_PASSE
+  ```
+
+  Sans ce fichier, Android Studio signe avec sa clé de test : l'APK ne s'installe alors pas par-dessus la version officielle.
+- **Garde une copie de la clé et du mot de passe en lieu sûr** (gestionnaire de mots de passe, clé USB). Perdue, plus aucune mise à jour ne pourra s'installer par-dessus : chaque utilisateur devrait désinstaller et réinstaller.

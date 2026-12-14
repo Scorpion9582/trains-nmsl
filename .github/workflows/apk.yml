@@ -29,8 +29,23 @@ jobs:
       - name: Copier la dernière version de la page dans l'APK
         run: cp web/index.html android/app/src/main/assets/www/index.html
 
+      - name: Préparer la clé de signature (secrets du dépôt)
+        env:
+          RAILLY_KEYSTORE: ${{ secrets.RAILLY_KEYSTORE }}
+        run: |
+          if [ -z "$RAILLY_KEYSTORE" ]; then
+            echo "::error::Secret RAILLY_KEYSTORE absent : APK non publié (l'ancien reste en ligne)."
+            exit 1
+          fi
+          echo "$RAILLY_KEYSTORE" | base64 -d > "$RUNNER_TEMP/railly.jks"
+
       - name: Compiler l'APK
-        run: gradle -p android assembleDebug --no-daemon
+        env:
+          RAILLY_KEYSTORE_FILE: ${{ runner.temp }}/railly.jks
+          RAILLY_KEY_PASSWORD: ${{ secrets.RAILLY_KEY_PASSWORD }}
+        run: |
+          if [ -z "$RAILLY_KEY_PASSWORD" ]; then echo "::error::Secret RAILLY_KEY_PASSWORD absent."; exit 1; fi
+          gradle -p android assembleDebug --no-daemon
 
       - name: Publier l'APK
         env:
@@ -39,6 +54,6 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk TrainsNMSL.apk
           gh release delete apk --yes --cleanup-tag || true
           gh release create apk TrainsNMSL.apk \
-            --title "Trains NMSL – dernier APK (build ${{ github.run_number }})" \
+            --title "Railly – dernier APK (build ${{ github.run_number }})" \
             --notes "Télécharger depuis le téléphone : https://github.com/${{ github.repository }}/releases/latest/download/TrainsNMSL.apk" \
             --latest

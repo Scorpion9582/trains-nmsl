@@ -1,0 +1,4 @@
+# Clés de signature : ne jamais les mettre dans le dépôt
+*.jks
+*.keystore
+android/keystore.properties

@@ -901,7 +901,7 @@ const CHANNEL='dev';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-14.1';
+const PAGEV='2026-12-14.2';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
@@ -1000,7 +1000,7 @@ $('#nagnever').addEventListener('click',()=>{const o=supState();o.never=1;supSav
 /* nouvel APK disponible (version Android uniquement) */
 async function apkCheck(){if(!AB?.appVersion)return;try{const cur=+((AB.appVersion().match(/\((\d+)\)/)||[])[1]||0);
   const r=await fetch('https://api.github.com/repos/Scorpion9582/trains-nmsl/releases/tags/apk',{cache:'no-store'});if(!r.ok)return;const j=await r.json();
-  const b=+((String(j.name||'').match(/build (\d+)/)||[])[1]||0);if(b&&100+b>cur){const el=$('#apkup');el.hidden=false;el.innerHTML='Une nouvelle version de l\'appli Android est disponible. <a href="'+esc(APPCFG.apk)+'" style="color:inherit;font-weight:700">Télécharger et installer</a> (par-dessus l\'actuelle, sans perte de données).'}}catch(e){}}
+  const b=+((String(j.name||'').match(/build (\d+)/)||[])[1]||0);if(b&&100+b>cur){const el=$('#apkup');el.hidden=false;if(cur<=108&&b>=9){el.innerHTML='<strong>Mise à jour exceptionnelle de l\'appli Android</strong> (nouvelle signature, à faire une seule fois) : 1. Diffusion → <a href="#diffusion" style="color:inherit;font-weight:700">Sauvegarde complète (.json)</a>. 2. Désinstalle Railly. 3. <a href="'+esc(APPCFG.apk)+'" style="color:inherit;font-weight:700">Télécharge et installe le nouvel APK</a>. 4. Diffusion → Restaurer une sauvegarde.';return}el.innerHTML='Une nouvelle version de l\'appli Android est disponible. <a href="'+esc(APPCFG.apk)+'" style="color:inherit;font-weight:700">Télécharger et installer</a> (par-dessus l\'actuelle, sans perte de données).'}}catch(e){}}
 let bootDone=false;function boot(){if(bootDone||mode==='loading')return;bootDone=true;supNag();apkCheck()}
 
 /* ---------- réglages ---------- */
