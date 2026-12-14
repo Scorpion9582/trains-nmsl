@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
                         "text/csv", "text/comma-separated-values", "text/plain",
                         "application/json", "application/octet-stream"});
                 try {
-                    startActivityForResult(Intent.createChooser(intent, Tr.t(this, "Choisir un fichier")), REQ_FILE);
+                    startActivityForResult(Intent.createChooser(intent, Tr.t(MainActivity.this, "Choisir un fichier")), REQ_FILE);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
