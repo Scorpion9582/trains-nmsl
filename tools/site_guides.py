@@ -22,6 +22,7 @@ GUIDE = {
 <li>The <kbd>Schedule</kbd> tab shows today's trains: conductor and VIP of each train.</li>
 <li><kbd>Copy today's message</kbd>: a text ready to paste into the alliance chat or Discord.</li>
 <li><kbd>Copy today's card</kbd>: a square image of the day. On Android it is also saved to the album: in the game, add it to the chat with the “+” button.</li>
+<li><kbd>Week card</kbd>: the next 7 days on a single image, to send in the game chat instead of the text message, which is often too long.</li>
 <li>On Android, a notification reminds you of the trains every day, at the time set in Settings.</li>
 </ul>
 <h2 id="absences">3. Absences</h2>
@@ -101,6 +102,7 @@ GUIDE = {
 <li>La pestaña <kbd>Planificación</kbd> muestra los trenes del día: conductor y VIP de cada tren.</li>
 <li><kbd>Copiar el mensaje de hoy</kbd>: un texto listo para pegar en el chat de la alianza o en Discord.</li>
 <li><kbd>Copiar la tarjeta de hoy</kbd>: una imagen cuadrada del día. En Android también se guarda en el álbum: en el juego, añádela al chat con el botón «+».</li>
+<li><kbd>Tarjeta de la semana</kbd>: los próximos 7 días en una sola imagen, para enviar en el chat del juego en lugar del mensaje de texto, a menudo demasiado largo.</li>
 <li>En Android, una notificación te recuerda los trenes cada día, a la hora elegida en Ajustes.</li>
 </ul>
 <h2 id="absences">3. Ausencias</h2>
@@ -180,6 +182,7 @@ GUIDE = {
 <li>Der Tab <kbd>Plan</kbd> zeigt die Züge des Tages: Zugführer und VIP jedes Zuges.</li>
 <li><kbd>Heutige Nachricht kopieren</kbd>: ein Text zum Einfügen in den Allianz-Chat oder auf Discord.</li>
 <li><kbd>Heutige Bildkarte kopieren</kbd>: ein quadratisches Bild des Tages. Auf Android wird es auch im Album gespeichert: im Spiel fügst du es über die Taste „+“ in den Chat ein.</li>
+<li><kbd>Wochen-Bildkarte</kbd>: die nächsten 7 Tage auf einem Bild, für den Spiel-Chat statt der oft zu langen Textnachricht.</li>
 <li>Auf Android erinnert dich jeden Tag eine Benachrichtigung an die Züge, zur in den Einstellungen gewählten Uhrzeit.</li>
 </ul>
 <h2 id="absences">3. Abwesenheiten</h2>
@@ -259,6 +262,7 @@ GUIDE = {
 <li>La scheda <kbd>Programma</kbd> mostra i treni del giorno: conducente e VIP di ogni treno.</li>
 <li><kbd>Copia il messaggio di oggi</kbd>: un testo pronto da incollare nella chat dell'alleanza o su Discord.</li>
 <li><kbd>Copia la scheda di oggi</kbd>: un'immagine quadrata del giorno. Su Android viene anche salvata nell'album: nel gioco, aggiungila alla chat con il tasto «+».</li>
+<li><kbd>Scheda della settimana</kbd>: i prossimi 7 giorni in una sola immagine, da inviare nella chat del gioco al posto del messaggio di testo, spesso troppo lungo.</li>
 <li>Su Android, una notifica ti ricorda i treni ogni giorno, all'ora scelta nelle Impostazioni.</li>
 </ul>
 <h2 id="absences">3. Assenze</h2>
@@ -338,6 +342,7 @@ GUIDE = {
 <li>A aba <kbd>Escala</kbd> mostra os trens do dia: condutor e VIP de cada trem.</li>
 <li><kbd>Copiar a mensagem de hoje</kbd>: um texto pronto para colar no chat da aliança ou no Discord.</li>
 <li><kbd>Copiar o cartão de hoje</kbd>: uma imagem quadrada do dia. No Android ela também é salva no álbum: no jogo, adicione ao chat com o botão “+”.</li>
+<li><kbd>Cartão da semana</kbd>: os próximos 7 dias em uma só imagem, para enviar no chat do jogo no lugar da mensagem de texto, muitas vezes longa demais.</li>
 <li>No Android, uma notificação lembra os trens todo dia, no horário escolhido em Configurações.</li>
 </ul>
 <h2 id="absences">3. Ausências</h2>

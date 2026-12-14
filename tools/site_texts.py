@@ -38,6 +38,7 @@ UI = {
 CHANGES = {
     "en": [
         ("December 14, 2026", [
+            "Week card: the next 7 days on a single image, in one tap from the header.",
             "Rotation rules: restrict the conductor or VIP role to some ranks (R4 and R5 for example), in Settings.",
             "A member can be excluded from turns without leaving the list, lose a turn without being rescheduled, or be reported as a no-show.",
             "Import the member list from in-game screenshots (Members tab), to check before importing.",
@@ -66,6 +67,7 @@ CHANGES = {
     ],
     "es": [
         ("14 de diciembre de 2026", [
+            "Tarjeta de la semana: los próximos 7 días en una sola imagen, con un toque desde la cabecera.",
             "Reglas de rotación: reserva el rol de conductor o de VIP a algunos rangos (R4 y R5 por ejemplo), en Ajustes.",
             "Un miembro puede excluirse de los turnos sin salir de la lista, perder un turno sin reprogramarse, o señalarse como «no se presentó».",
             "Importa la lista de miembros desde capturas de pantalla del juego (pestaña Miembros), para revisar antes de importar.",
@@ -94,6 +96,7 @@ CHANGES = {
     ],
     "de": [
         ("14. Dezember 2026", [
+            "Wochen-Bildkarte: die nächsten 7 Tage auf einem Bild, mit einem Tippen im Kopfbereich.",
             "Rotationsregeln: beschränke die Rolle Zugführer oder VIP auf bestimmte Ränge (zum Beispiel R4 und R5), in den Einstellungen.",
             "Ein Mitglied kann von Einsätzen ausgeschlossen werden, ohne die Liste zu verlassen, einen Einsatz ohne Neuplanung verlieren oder als „nicht erschienen“ gemeldet werden.",
             "Import der Mitgliederliste aus Screenshots des Spiels (Tab Mitglieder), vor dem Import zu prüfen.",
@@ -122,6 +125,7 @@ CHANGES = {
     ],
     "it": [
         ("14 dicembre 2026", [
+            "Scheda della settimana: i prossimi 7 giorni in una sola immagine, con un tocco dall'intestazione.",
             "Regole di rotazione: riserva il ruolo di conducente o di VIP ad alcuni ranghi (R4 e R5 per esempio), in Impostazioni.",
             "Un membro può essere escluso dai turni senza lasciare la lista, perdere un turno senza essere riprogrammato, o essere segnalato «non si è presentato».",
             "Importa la lista dei membri da screenshot del gioco (scheda Membri), da controllare prima di importare.",
@@ -150,6 +154,7 @@ CHANGES = {
     ],
     "pt": [
         ("14 de dezembro de 2026", [
+            "Cartão da semana: os próximos 7 dias em uma só imagem, com um toque no cabeçalho.",
             "Regras de rodízio: reserve o papel de condutor ou de VIP a alguns cargos (R4 e R5, por exemplo), em Configurações.",
             "Um membro pode ser excluído dos turnos sem sair da lista, perder um turno sem ser reagendado ou ser informado como «não compareceu».",
             "Importação da lista de membros a partir de capturas de tela do jogo (aba Membros), para conferir antes de importar.",
@@ -193,7 +198,7 @@ INDEX = {
 <div class="grid">
   <div class="box"><h3>Automatic rotation</h3><p>Import your member list (CSV or copy-paste), pick the start date: the full cycle is calculated, 4 different people every day.</p></div>
   <div class="box"><h3>Absences and replacements</h3><p>An absent player is skipped, then gets their place back. A player can be replaced, by turn swap or simple replacement, without shifting the others.</p></div>
-  <div class="box"><h3>Messages and cards</h3><p>Copy the daily message for the alliance chat, or save the illustrated card to your album to send it.</p></div>
+  <div class="box"><h3>Messages and cards</h3><p>Copy the daily message for the alliance chat, or save the day or week card to your album to send it.</p></div>
   <div class="box"><h3>Reminders</h3><p>A daily notification (Android app) with the day's trains. Optional .ics calendars per member.</p></div>
   <div class="box"><h3>Made for your alliance</h3><p>Your alliance name and logo, seasonal themes (Christmas, Halloween, summer…), history of every member. Available in 6 languages.</p></div>
   <div class="box"><h3>Your data stays yours</h3><p>No account, no game login, no data collection: the list and the schedule stay on your device. Automatic backups to change phones.</p></div>
@@ -231,7 +236,7 @@ INDEX = {
 <div class="grid">
   <div class="box"><h3>Rotación automática</h3><p>Importa tu lista de miembros (CSV o copiar y pegar), elige la fecha de inicio: se calcula el ciclo completo, 4 personas distintas cada día.</p></div>
   <div class="box"><h3>Ausencias y sustituciones</h3><p>Un ausente se salta y luego recupera su lugar. Un jugador puede ser sustituido, por intercambio de turnos o sustitución simple, sin mover a los demás.</p></div>
-  <div class="box"><h3>Mensajes y tarjetas</h3><p>Copia el mensaje del día para el chat de la alianza, o guarda la tarjeta ilustrada en tu álbum para enviarla.</p></div>
+  <div class="box"><h3>Mensajes y tarjetas</h3><p>Copia el mensaje del día para el chat de la alianza, o guarda la tarjeta del día o de la semana en tu álbum para enviarla.</p></div>
   <div class="box"><h3>Avisos</h3><p>Una notificación cada día (app Android) con los trenes del día. Calendarios .ics por miembro como opción.</p></div>
   <div class="box"><h3>A la medida de tu alianza</h3><p>Nombre y logo de tu alianza, temas de temporada (Navidad, Halloween, verano…), historial de cada miembro. Disponible en 6 idiomas.</p></div>
   <div class="box"><h3>Tus datos son tuyos</h3><p>Sin cuenta, sin acceso al juego, sin recogida de datos: la lista y la planificación se quedan en tu dispositivo. Copias automáticas para cambiar de teléfono.</p></div>
@@ -269,7 +274,7 @@ INDEX = {
 <div class="grid">
   <div class="box"><h3>Automatische Rotation</h3><p>Importiere deine Mitgliederliste (CSV oder Kopieren und Einfügen), wähle das Startdatum: der ganze Zyklus wird berechnet, jeden Tag 4 verschiedene Personen.</p></div>
   <div class="box"><h3>Abwesenheiten und Vertretungen</h3><p>Ein Abwesender wird übersprungen und bekommt danach seinen Platz zurück. Ein Spieler kann vertreten werden, per Einsatztausch oder einfacher Vertretung, ohne die anderen zu verschieben.</p></div>
-  <div class="box"><h3>Nachrichten und Bildkarten</h3><p>Kopiere die Tagesnachricht für den Allianz-Chat oder speichere die illustrierte Bildkarte im Album, um sie zu verschicken.</p></div>
+  <div class="box"><h3>Nachrichten und Bildkarten</h3><p>Kopiere die Tagesnachricht für den Allianz-Chat oder speichere die Bildkarte des Tages oder der Woche im Album, um sie zu verschicken.</p></div>
   <div class="box"><h3>Erinnerungen</h3><p>Jeden Tag eine Benachrichtigung (Android-App) mit den Zügen des Tages. Optional .ics-Kalender pro Mitglied.</p></div>
   <div class="box"><h3>Für deine Allianz</h3><p>Name und Logo deiner Allianz, Saison-Themes (Weihnachten, Halloween, Sommer…), Verlauf jedes Mitglieds. In 6 Sprachen verfügbar.</p></div>
   <div class="box"><h3>Deine Daten gehören dir</h3><p>Kein Konto, keine Spiel-Zugangsdaten, keine Datensammlung: Liste und Plan bleiben auf deinem Gerät. Automatische Sicherungen für den Telefonwechsel.</p></div>
@@ -307,7 +312,7 @@ INDEX = {
 <div class="grid">
   <div class="box"><h3>Rotazione automatica</h3><p>Importa la lista dei membri (CSV o copia e incolla), scegli la data di inizio: viene calcolato il ciclo completo, 4 persone diverse ogni giorno.</p></div>
   <div class="box"><h3>Assenze e sostituzioni</h3><p>Un assente viene saltato e poi riprende il suo posto. Un giocatore può essere sostituito, con scambio di turni o sostituzione semplice, senza spostare gli altri.</p></div>
-  <div class="box"><h3>Messaggi e schede</h3><p>Copia il messaggio del giorno per la chat dell'alleanza, o salva la scheda illustrata nell'album per inviarla.</p></div>
+  <div class="box"><h3>Messaggi e schede</h3><p>Copia il messaggio del giorno per la chat dell'alleanza, o salva la scheda del giorno o della settimana nell'album per inviarla.</p></div>
   <div class="box"><h3>Promemoria</h3><p>Una notifica ogni giorno (app Android) con i treni del giorno. Calendari .ics per membro come opzione.</p></div>
   <div class="box"><h3>Su misura per la tua alleanza</h3><p>Nome e logo della tua alleanza, temi stagionali (Natale, Halloween, estate…), storico di ogni membro. Disponibile in 6 lingue.</p></div>
   <div class="box"><h3>I tuoi dati restano tuoi</h3><p>Nessun account, nessun accesso al gioco, nessuna raccolta di dati: lista e programma restano sul tuo dispositivo. Backup automatici per cambiare telefono.</p></div>
@@ -345,7 +350,7 @@ INDEX = {
 <div class="grid">
   <div class="box"><h3>Rodízio automático</h3><p>Importe a lista de membros (CSV ou copiar e colar), escolha a data de início: o ciclo completo é calculado, 4 pessoas diferentes todo dia.</p></div>
   <div class="box"><h3>Ausências e substituições</h3><p>Um ausente é pulado e depois recupera o lugar. Um jogador pode ser substituído, por troca de turnos ou substituição simples, sem mexer nos outros.</p></div>
-  <div class="box"><h3>Mensagens e cartões</h3><p>Copie a mensagem do dia para o chat da aliança, ou salve o cartão ilustrado no álbum para enviar.</p></div>
+  <div class="box"><h3>Mensagens e cartões</h3><p>Copie a mensagem do dia para o chat da aliança, ou salve o cartão do dia ou da semana no álbum para enviar.</p></div>
   <div class="box"><h3>Lembretes</h3><p>Uma notificação por dia (app Android) com os trens do dia. Calendários .ics por membro como opção.</p></div>
   <div class="box"><h3>Feito para sua aliança</h3><p>Nome e logo da sua aliança, temas de temporada (Natal, Halloween, verão…), histórico de cada membro. Disponível em 6 idiomas.</p></div>
   <div class="box"><h3>Seus dados são seus</h3><p>Sem conta, sem login do jogo, sem coleta de dados: a lista e a escala ficam no seu aparelho. Backups automáticos para trocar de celular.</p></div>

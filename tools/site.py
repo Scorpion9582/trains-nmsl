@@ -135,7 +135,7 @@ def index(c):
 <div class="grid">
   <div class="box"><h3>Rotation automatique</h3><p>Importe ta liste de membres (CSV ou copier-coller), choisis la date de début : le planning du cycle complet est calculé, 4 personnes différentes chaque jour.</p></div>
   <div class="box"><h3>Absences et remplacements</h3><p>Un absent est sauté puis reprend sa place. Un joueur peut se faire remplacer, en échange de tours ou en remplacement simple, sans décaler les autres.</p></div>
-  <div class="box"><h3>Messages et vignettes</h3><p>Copie le message du jour pour le chat d'alliance, ou enregistre la vignette illustrée dans ton album pour l'envoyer.</p></div>
+  <div class="box"><h3>Messages et vignettes</h3><p>Copie le message du jour pour le chat d'alliance, ou enregistre la vignette du jour ou de la semaine dans ton album pour l'envoyer.</p></div>
   <div class="box"><h3>Rappels</h3><p>Une notification chaque jour (appli Android) avec les trains du jour. Calendriers .ics par membre en option.</p></div>
   <div class="box"><h3>À ton alliance</h3><p>Nom et logo de ton alliance, thèmes de saison (Noël, Halloween, été…), historique de chaque membre.</p></div>
   <div class="box"><h3>Respect de tes données</h3><p>Aucun compte, aucun identifiant du jeu, aucune collecte : la liste et le planning restent sur ton appareil. Sauvegarde .json pour changer de téléphone.</p></div>
@@ -270,6 +270,7 @@ def mentions(c):
 # Nouveautés : la plus récente en premier. Ajouter une entrée à chaque mise à jour diffusée en stable.
 CHANGES = [
     ("14 décembre 2026", [
+        "Vignette de la semaine : les 7 prochains jours sur une seule image, en un clic depuis le bandeau.",
         "Règles de rotation : réserve le rôle de conducteur ou de VIP à certains rangs (R4 et R5 par exemple), dans Réglages.",
         "Un membre peut être exclu des tours sans quitter la liste, perdre un tour sans être replanifié, ou être signalé « pas venu ».",
         "Import de la liste des membres depuis des captures d'écran du jeu (onglet Membres), à vérifier avant d'importer.",
@@ -343,6 +344,7 @@ def guide(c):
 <li>L'onglet <kbd>Planning</kbd> montre les trains du jour : conducteur et VIP de chaque train.</li>
 <li><kbd>Copier le message du jour</kbd> : un texte prêt à coller dans le chat d'alliance ou sur Discord.</li>
 <li><kbd>Copier la vignette du jour</kbd> : une image carrée du jour. Sur Android, elle est aussi enregistrée dans l'album : dans le jeu, ajoute-la au chat avec le bouton « + ».</li>
+<li><kbd>Vignette de la semaine</kbd> : les 7 prochains jours sur une seule image, à envoyer dans le chat du jeu à la place du message texte, souvent trop long.</li>
 <li>Sur Android, une notification te rappelle chaque jour les trains, à l'heure choisie dans les réglages.</li>
 </ul>
 
