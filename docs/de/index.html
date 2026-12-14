@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Railly – Alliance Train Manager</title>
+<meta name="description" content="Organisiere die Zugrotation deiner Last-War-Allianz: Plan, Abwesenheiten, Vertretungen, Nachrichten und Bildkarten. Kostenlos, ohne Konto.">
+<link rel="icon" href="../logo.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b16;--panel:#15152a;--ink:#f3f3ff;--mut:#a7abd4;--sig:#fcee0a;--cy:#00e5ff;--pk:#ff2a6d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+a{color:var(--cy)}a:focus-visible,button:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,16px)}
+header.top{background:#0d0d1a linear-gradient(transparent 39px,rgba(0,229,255,.12) 40px) 0 0/40px 40px,#0d0d1a;border-bottom:6px solid var(--pk);padding:22px 0}
+header.top .wrap{display:flex;align-items:center;gap:14px}
+header.top img{width:56px;height:56px;border-radius:12px}
+header.top a{color:inherit;text-decoration:none;font:700 30px "Barlow Condensed",sans-serif;text-shadow:2px 0 var(--pk),-2px 0 var(--cy)}
+header.top span{color:var(--mut);font-size:15px}
+main{padding:36px 0 60px}
+.doc h2{font-size:28px;margin-top:1.6em;color:var(--sig)}
+.doc p,.doc li{max-width:72ch}
+.doc .meta{color:var(--mut);font-size:15px}
+.box{background:var(--panel);border:1px solid #2a2a4a;border-radius:14px;padding:18px 20px;margin:16px 0}
+footer{border-top:1px solid #2a2a4a;padding:24px 0 40px;color:var(--mut);font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--sig);color:var(--sig)}
+.btn.pri{background:var(--sig);color:#0b0b16}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,64px)}.hero h1 b{color:var(--sig)}
+.hero .lead{font-size:19px;color:#d6d8f5}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.shots{display:flex;gap:14px;justify-content:center;align-items:center}.shots img{width:48%;max-width:260px;border-radius:18px;border:2px solid #2a2a4a;box-shadow:0 10px 40px rgba(0,229,255,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.grid .box h3{font-size:22px;color:var(--cy)}
+.toc{columns:2 240px;padding-left:20px}.doc h3{font-size:22px;color:var(--cy);margin-top:1.2em}.doc kbd{font:inherit;font-weight:600;background:#22223d;border:1px solid #3a3a60;border-radius:6px;padding:0 6px;white-space:nowrap}
+.rel h2{color:var(--sig)}.rel .when{color:var(--mut);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+ol li{margin:4px 0}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="alternate" hreflang="fr" href="../index.html"><link rel="alternate" hreflang="en" href="../en/index.html"><link rel="alternate" hreflang="es" href="../es/index.html"><link rel="alternate" hreflang="de" href="../de/index.html"><link rel="alternate" hreflang="it" href="../it/index.html"><link rel="alternate" hreflang="pt" href="../pt/index.html">
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../logo.png" alt=""><div><a href="./">Railly</a><br><span>Alliance Train Manager</span></div></div></header>
+<main class="wrap">
+
+<section class="hero">
+  <div>
+    <h1>Die Züge deiner Allianz, <b>ohne Tabelle</b>.</h1>
+    <p class="lead">Railly organisiert jeden Tag die 2 Züge: je 1 Zugführer und 1 VIP, in Rotation, bis jeder dran war. Abwesenheiten, Vertretungen, Nachricht für den Chat, Bildkarte des Tages: alles mit einem Tippen bereit.</p>
+    <div class="cta"><a class="btn pri" href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">Für Android herunterladen</a><a class="btn" href="../app/">Webversion öffnen</a></div>
+    <p class="meta" style="color:var(--mut);font-size:15px">Kostenlos · Ohne Konto · Deine Daten bleiben auf deinem Telefon · Inoffizielles Tool für Last War: Survival</p>
+  </div>
+  <div class="shots"><img src="../capture-planning.png" alt="Tagesplan mit beiden Zügen"><img src="../capture-vignette.png" alt="Bildkarte des Tages zum Teilen"></div>
+</section>
+<h2 style="font-size:34px;margin-top:48px">Was Railly kann</h2>
+<div class="grid">
+  <div class="box"><h3>Automatische Rotation</h3><p>Importiere deine Mitgliederliste (CSV oder Kopieren und Einfügen), wähle das Startdatum: der ganze Zyklus wird berechnet, jeden Tag 4 verschiedene Personen.</p></div>
+  <div class="box"><h3>Abwesenheiten und Vertretungen</h3><p>Ein Abwesender wird übersprungen und bekommt danach seinen Platz zurück. Ein Spieler kann vertreten werden, per Einsatztausch oder einfacher Vertretung, ohne die anderen zu verschieben.</p></div>
+  <div class="box"><h3>Nachrichten und Bildkarten</h3><p>Kopiere die Tagesnachricht für den Allianz-Chat oder speichere die illustrierte Bildkarte im Album, um sie zu verschicken.</p></div>
+  <div class="box"><h3>Erinnerungen</h3><p>Jeden Tag eine Benachrichtigung (Android-App) mit den Zügen des Tages. Optional .ics-Kalender pro Mitglied.</p></div>
+  <div class="box"><h3>Für deine Allianz</h3><p>Name und Logo deiner Allianz, Saison-Themes (Weihnachten, Halloween, Sommer…), Verlauf jedes Mitglieds. In 6 Sprachen verfügbar.</p></div>
+  <div class="box"><h3>Deine Daten gehören dir</h3><p>Kein Konto, keine Spiel-Zugangsdaten, keine Datensammlung: Liste und Plan bleiben auf deinem Gerät. Automatische Sicherungen für den Telefonwechsel.</p></div>
+</div>
+<h2 style="font-size:34px;margin-top:48px" id="installer">Railly installieren</h2>
+<div class="grid">
+  <div class="box"><h3>Android (App)</h3><ol>
+    <li>Tippe auf <a href="https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk">Für Android herunterladen</a>.</li>
+    <li>Öffne die heruntergeladene Datei <em>TrainsNMSL.apk</em>.</li>
+    <li>Erlaube die Installation aus dieser Quelle, wenn Android fragt.</li>
+    <li>Öffne Railly, gib den Namen deiner Allianz ein, importiere deine Mitglieder.</li></ol>
+    <p class="meta" style="color:var(--mut);font-size:15px">Die App aktualisiert sich beim Start von selbst.</p></div>
+  <div class="box"><h3>iPhone und iPad (Webversion)</h3><ol>
+    <li>Öffne <a href="../app/">die Webversion</a> in <strong>Safari</strong>.</li>
+    <li>Tippe auf <strong>Teilen</strong> und dann auf <strong>Zum Home-Bildschirm</strong>.</li>
+    <li>Starte Railly über das Symbol: es funktioniert wie eine App.</li></ol>
+    <p class="meta" style="color:var(--mut);font-size:15px">Wichtig: starte es immer über das Symbol, Safari kann Daten einer Website löschen, die nicht zum Home-Bildschirm hinzugefügt wurde. Mache ab und zu eine Sicherung. Keine Benachrichtigungen auf dem iPhone.</p></div>
+  <div class="box"><h3>Computer</h3><p>Öffne <a href="../app/">die Webversion</a> in deinem Browser. Einmal geladen funktioniert sie auch offline.</p></div>
+</div>
+<p style="margin-top:20px">Brauchst du Hilfe beim Start? Lies die <a href="guide.html">Anleitung</a>. Die letzten Änderungen findest du unter <a href="nouveautes.html">Neuigkeiten</a>.</p>
+<h2 style="font-size:34px;margin-top:48px">Kontakt</h2>
+<p>Ein Fehler, eine Idee? Nutze in der App <strong>Einstellungen → Über → Kontakt und Fehlermeldung</strong> oder schreibe an <a href="mailto:support.railly@gmail.com">support.railly@gmail.com</a>.</p>
+</main>
+<footer><div class="wrap">
+<nav><a href="./">Start</a><a href="guide.html">Anleitung</a><a href="nouveautes.html">Neuigkeiten</a><a href="../confidentialite.html">Datenschutz (FR)</a><a href="../conditions.html">Nutzungsbedingungen (FR)</a><a href="../mentions-legales.html">Impressum (FR)</a></nav>
+<p><a href="../index.html" hreflang="fr" lang="fr">Français</a> · <a href="../en/index.html" hreflang="en" lang="en">English</a> · <a href="../es/index.html" hreflang="es" lang="es">Español</a> · <a href="../de/index.html" hreflang="de" lang="de" aria-current="page">Deutsch</a> · <a href="../it/index.html" hreflang="it" lang="it">Italiano</a> · <a href="../pt/index.html" hreflang="pt" lang="pt">Português</a></p>
+<p>© 2026 Scorpion9582 · Railly ist ein inoffizielles Tool ohne Verbindung zu Last War: Survival oder dessen Herausgeber.</p>
+</div></footer>
+</body>
+</html>

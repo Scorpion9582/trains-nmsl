@@ -28,3 +28,16 @@ La clé de signature privée n'est **jamais** dans le dépôt.
 
   Sans ce fichier, Android Studio signe avec sa clé de test : l'APK ne s'installe alors pas par-dessus la version officielle.
 - **Garde une copie de la clé et du mot de passe en lieu sûr** (gestionnaire de mots de passe, clé USB). Perdue, plus aucune mise à jour ne pourra s'installer par-dessus : chaque utilisateur devrait désinstaller et réinstaller.
+
+## Traductions
+
+L'appli et le site existent en français (langue source), anglais, espagnol, allemand, italien et portugais.
+
+- **Appli** : chaque texte français sert de clé ; les traductions sont dans `i18n/<langue>.json`.
+  1. Après avoir ajouté ou changé des textes dans `src/app.html` : `python3 tools/i18n.py extract` (liste à jour dans `i18n/keys.json`).
+  2. `python3 tools/i18n.py check` affiche les textes manquants par langue ; les ajouter dans chaque `i18n/<langue>.json`.
+  3. `python3 tools/i18n.py build` injecte les traductions dans `src/app.html`, puis publier comme d'habitude.
+  - Textes avec variables : `F('Train {n} à {t}', {n, t})`. Messages, vignettes, affiches et calendriers utilisent `TX(...)` (langue des messages).
+  - `tools/i18n_dom.py` (Playwright) relève les textes du HTML statique dans `i18n/dom_keys.json`.
+- **Site** : `tools/site_texts.py` (accueil, nouveautés, menus) et `tools/site_guides.py` (guide). `python3 tools/site.py` génère `docs/<langue>/`. Les pages légales restent en français.
+- **Android** : textes natifs dans `Tr.java`, canal de notification dans `res/values-*/strings.xml`.

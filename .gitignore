@@ -2,3 +2,4 @@
 *.jks
 *.keystore
 android/keystore.properties
+tools/__pycache__/

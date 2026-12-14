@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
                         "text/csv", "text/comma-separated-values", "text/plain",
                         "application/json", "application/octet-stream"});
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Choisir un fichier"), REQ_FILE);
+                    startActivityForResult(Intent.createChooser(intent, Tr.t(this, "Choisir un fichier")), REQ_FILE);
                 } catch (Exception e) {
                     fileCallback = null;
                     return false;
@@ -129,9 +129,9 @@ public class MainActivity extends Activity {
             if (webView == null) return;
             if (System.currentTimeMillis() - started < 20000) {
                 webView.reload();
-                Toast.makeText(this, "Appli mise à jour", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Tr.t(this, "Appli mise à jour"), Toast.LENGTH_SHORT).show();
             } else {
-                Toast.makeText(this, "Mise à jour prête : elle s'appliquera au prochain lancement", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, Tr.t(this, "Mise à jour prête : elle s'appliquera au prochain lancement"), Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         WebUpdater.check(this, () -> {
             if (webView == null) return;
             webView.reload();
-            Toast.makeText(this, "Version " + ("beta".equals(WebUpdater.channel(this)) ? "bêta" : "stable") + " chargée", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.t(this, "beta".equals(WebUpdater.channel(this)) ? "Version bêta chargée" : "Version stable chargée"), Toast.LENGTH_SHORT).show();
         });
     }
 

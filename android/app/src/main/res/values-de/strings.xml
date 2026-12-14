@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">Zug-Erinnerungen</string>
+    <string name="channel_desc">Erinnerung vor jedem Allianz-Zug</string>
+</resources>

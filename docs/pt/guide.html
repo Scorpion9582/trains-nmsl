@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia de uso – Railly</title>
+<meta name="description" content="Comece com o Railly: lista de membros, escala, ausências, substituições, mensagens, cartões e backups.">
+<link rel="icon" href="../logo.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b16;--panel:#15152a;--ink:#f3f3ff;--mut:#a7abd4;--sig:#fcee0a;--cy:#00e5ff;--pk:#ff2a6d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+a{color:var(--cy)}a:focus-visible,button:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,16px)}
+header.top{background:#0d0d1a linear-gradient(transparent 39px,rgba(0,229,255,.12) 40px) 0 0/40px 40px,#0d0d1a;border-bottom:6px solid var(--pk);padding:22px 0}
+header.top .wrap{display:flex;align-items:center;gap:14px}
+header.top img{width:56px;height:56px;border-radius:12px}
+header.top a{color:inherit;text-decoration:none;font:700 30px "Barlow Condensed",sans-serif;text-shadow:2px 0 var(--pk),-2px 0 var(--cy)}
+header.top span{color:var(--mut);font-size:15px}
+main{padding:36px 0 60px}
+.doc h2{font-size:28px;margin-top:1.6em;color:var(--sig)}
+.doc p,.doc li{max-width:72ch}
+.doc .meta{color:var(--mut);font-size:15px}
+.box{background:var(--panel);border:1px solid #2a2a4a;border-radius:14px;padding:18px 20px;margin:16px 0}
+footer{border-top:1px solid #2a2a4a;padding:24px 0 40px;color:var(--mut);font-size:15px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid var(--sig);color:var(--sig)}
+.btn.pri{background:var(--sig);color:#0b0b16}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,64px)}.hero h1 b{color:var(--sig)}
+.hero .lead{font-size:19px;color:#d6d8f5}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.shots{display:flex;gap:14px;justify-content:center;align-items:center}.shots img{width:48%;max-width:260px;border-radius:18px;border:2px solid #2a2a4a;box-shadow:0 10px 40px rgba(0,229,255,.12)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.grid .box h3{font-size:22px;color:var(--cy)}
+.toc{columns:2 240px;padding-left:20px}.doc h3{font-size:22px;color:var(--cy);margin-top:1.2em}.doc kbd{font:inherit;font-weight:600;background:#22223d;border:1px solid #3a3a60;border-radius:6px;padding:0 6px;white-space:nowrap}
+.rel h2{color:var(--sig)}.rel .when{color:var(--mut);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+ol li{margin:4px 0}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="alternate" hreflang="fr" href="../guide.html"><link rel="alternate" hreflang="en" href="../en/guide.html"><link rel="alternate" hreflang="es" href="../es/guide.html"><link rel="alternate" hreflang="de" href="../de/guide.html"><link rel="alternate" hreflang="it" href="../it/guide.html"><link rel="alternate" hreflang="pt" href="../pt/guide.html">
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../logo.png" alt=""><div><a href="./">Railly</a><br><span>Alliance Train Manager</span></div></div></header>
+<main class="wrap">
+<article class="doc">
+<h1 style="font-size:44px">Guia de uso</h1>
+<p class="meta">Tudo o que você precisa para gerenciar os trens da sua aliança com o Railly.</p>
+<ol class="toc">
+<li><a href="#start">Começar em 5 minutos</a></li><li><a href="#daily">No dia a dia</a></li><li><a href="#absences">Ausências</a></li>
+<li><a href="#replace">Substituir um jogador, editar um dia</a></li><li><a href="#members">Entradas e saídas</a></li><li><a href="#share">Mensagens, pôsteres e calendários</a></li>
+<li><a href="#custom">Personalizar</a></li><li><a href="#backup">Backup e passagem de bastão</a></li><li><a href="#updates">Atualizações e idioma</a></li><li><a href="#faq">Perguntas frequentes</a></li>
+</ol>
+<h2 id="start">1. Começar em 5 minutos</h2>
+<ol>
+<li><strong>Nome da aliança</strong>: na primeira abertura, informe o nome ou a tag da sua aliança e toque em <kbd>Confirmar</kbd>. Ele aparece no título, nas mensagens, cartões e lembretes.</li>
+<li><strong>Lista de membros</strong>: aba <kbd>Membros</kbd> → <em>Importar uma lista</em>. Cole um nome por linha, ou escolha um arquivo CSV (nome ; cargo ; poder). Toque em <kbd>Pré-visualizar</kbd>, confira e importe.</li>
+<li><strong>Ordem dos turnos</strong>: a ordem da lista é a ordem dos condutores. Mude com as setas <kbd>↑</kbd> <kbd>↓</kbd>, ou use <kbd>Misturar a ordem</kbd>.</li>
+<li><strong>Data de início</strong>: aba <kbd>Configurações</kbd> → <em>Data de início</em>, depois <kbd>Salvar</kbd>. A escala do ciclo completo aparece.</li>
+<li><strong>Horários (opcional)</strong>: informe a hora dos trens 1 e 2 se sua aliança tem horários fixos, e a hora do lembrete diário.</li>
+</ol>
+<h2 id="daily">2. No dia a dia</h2>
+<ul>
+<li>A aba <kbd>Escala</kbd> mostra os trens do dia: condutor e VIP de cada trem.</li>
+<li><kbd>Copiar a mensagem de hoje</kbd>: um texto pronto para colar no chat da aliança ou no Discord.</li>
+<li><kbd>Copiar o cartão de hoje</kbd>: uma imagem quadrada do dia. No Android ela também é salva no álbum: no jogo, adicione ao chat com o botão “+”.</li>
+<li>No Android, uma notificação lembra os trens todo dia, no horário escolhido em Configurações.</li>
+</ul>
+<h2 id="absences">3. Ausências</h2>
+<p>Aba <kbd>Ausências</kbd>: escolha o membro, as datas <em>De</em> e <em>Até</em>, um motivo se quiser, e toque em <kbd>Adicionar</kbd>. O membro é pulado durante a ausência, mantém o lugar e passa assim que volta. Os outros avançam uma posição.</p>
+<h2 id="replace">4. Substituir um jogador, editar um dia</h2>
+<ul>
+<li><strong>Substituir</strong>: no dia da escala, toque em <kbd>Substituir</kbd>. Com a <em>Troca de turnos</em>, os dois jogadores trocam os turnos. Com a <em>Substituição simples</em>, o substituto joga nesse dia e o rodízio dos outros não muda.</li>
+<li><strong>Editar</strong>: <kbd>Editar</kbd> permite escolher à mão as 4 pessoas de um dia. <kbd>Voltar ao automático</kbd> desfaz a mudança.</li>
+<li>Depois de uma mudança, um quadro lista os dias alterados: você pode copiar a mensagem de mudanças ou criar o pôster correspondente.</li>
+</ul>
+<h2 id="members">5. Entradas e saídas</h2>
+<ul>
+<li><strong>Novo membro</strong>: aba <kbd>Membros</kbd> → <em>Adicionar um membro</em>. Ele entra no fim do rodízio.</li>
+<li><strong>Saída</strong>: <kbd>Remover</kbd> na linha dele. Ele vai para <em>Ex-membros</em> com o histórico; <kbd>Reintegrar</kbd> o coloca de volta no rodízio se ele voltar.</li>
+<li><strong>Histórico de um jogador</strong>: digite o nome na busca da aba Membros para ver os turnos dele e os próximos.</li>
+<li>Os dias passados ficam travados: mudar a lista nunca altera o que já aconteceu.</li>
+</ul>
+<h2 id="share">6. Mensagens, pôsteres e calendários</h2>
+<ul>
+<li><strong>Mensagens</strong>: aba <kbd>Compartilhar</kbd> → mensagem de um dia ou <kbd>Copiar os próximos 7 dias</kbd>.</li>
+<li><strong>Pôsteres</strong>: cartão do dia, dia escolhido, 7 dias, ciclo completo ou últimas mudanças. Escolha o conteúdo e o tema, depois baixe ou copie a imagem.</li>
+<li><strong>Calendários (.ics)</strong>: o calendário da aliança (30 dias), ou o de um membro com os turnos dele. Envie no privado: depois de aberto no celular, ele recebe um lembrete antes de cada turno.</li>
+</ul>
+<h2 id="custom">7. Personalizar</h2>
+<ul>
+<li><strong>Logo da aliança</strong>: <kbd>Configurações</kbd> → <em>Aliança</em>. Escolha um logo pronto, o das letras da sua aliança, ou importe sua imagem (de preferência quadrada). Ele aparece no cabeçalho e nos pôsteres.</li>
+<li><strong>Temas</strong>: o app e os pôsteres mudam de cor conforme a temporada (Natal, Halloween, verão…). Em <em>Temas de temporada</em> você pode escolher um tema fixo e desligar as animações.</li>
+<li><strong>Tema personalizado</strong> para os pôsteres: aba Compartilhar → <em>Tema personalizado</em> (cores, título, padrão, cores do logo).</li>
+</ul>
+<h2 id="backup">8. Backup e passagem de bastão</h2>
+<ul>
+<li>Seus dados ficam no seu aparelho. <strong>No Android</strong>, o Railly salva um backup automático toda semana em <em>Downloads › Railly</em> e guarda os 4 últimos. <strong>No iPhone e no computador</strong>, um lembrete aparece toda semana: toque em <kbd>Fazer backup agora</kbd>.</li>
+<li>Você pode fazer backup a qualquer momento: <kbd>Backup completo (.json)</kbd> na aba Compartilhar. De vez em quando, copie o arquivo para fora do celular (computador, nuvem).</li>
+<li><strong>Trocar de celular</strong>: instale o Railly no novo e use <em>Restaurar um backup</em> com seu arquivo .json.</li>
+<li><strong>Passar o bastão a outro oficial</strong> (férias, saída): envie seu backup, ele restaura. Na volta, ele te envia o dele.</li>
+</ul>
+<h2 id="updates">9. Atualizações e idioma</h2>
+<p>O app se atualiza sozinho ao abrir, sem perder dados. As novidades estão em <a href="nouveautes.html">Novidades</a>. Para testar as novidades antes de todo mundo: <kbd>Configurações</kbd> → <em>Notificações</em> → <em>Canal de atualização</em> → Beta.</p>
+<p>O Railly segue o idioma do celular (português, inglês, espanhol, alemão, italiano ou francês). Em <kbd>Configurações</kbd> → <em>Idioma</em> você pode mudar o idioma do app e escolher outro para as mensagens, cartões e lembretes, útil para uma aliança internacional.</p>
+<h2 id="faq">10. Perguntas frequentes</h2>
+<h3>Quanto dura um ciclo?</h3>
+<p>Metade do número de membros, em dias: todo dia passam 2 condutores e 2 VIPs. Com 80 membros, um ciclo dura 40 dias.</p>
+<h3>Por que o primeiro VIP não é o primeiro da lista?</h3>
+<p>Os VIPs seguem a mesma ordem dos condutores, deslocada meia lista. Assim ninguém é condutor e VIP no mesmo período, e sempre há 4 pessoas diferentes por dia.</p>
+<h3>Preciso da minha conta do jogo?</h3>
+<p>Não. O Railly não se conecta ao jogo e nunca pede login.</p>
+<h3>Um problema ou uma ideia?</h3>
+<p>No app: <kbd>Configurações</kbd> → <em>Sobre</em> → <em>Contato e problemas</em>.</p>
+</article></main>
+<footer><div class="wrap">
+<nav><a href="./">Início</a><a href="guide.html">Guia</a><a href="nouveautes.html">Novidades</a><a href="../confidentialite.html">Privacidade (FR)</a><a href="../conditions.html">Termos (FR)</a><a href="../mentions-legales.html">Aviso legal (FR)</a></nav>
+<p><a href="../guide.html" hreflang="fr" lang="fr">Français</a> · <a href="../en/guide.html" hreflang="en" lang="en">English</a> · <a href="../es/guide.html" hreflang="es" lang="es">Español</a> · <a href="../de/guide.html" hreflang="de" lang="de">Deutsch</a> · <a href="../it/guide.html" hreflang="it" lang="it">Italiano</a> · <a href="../pt/guide.html" hreflang="pt" lang="pt" aria-current="page">Português</a></p>
+<p>© 2026 Scorpion9582 · O Railly é uma ferramenta não oficial, sem vínculo com Last War: Survival nem com sua editora.</p>
+</div></footer>
+</body>
+</html>

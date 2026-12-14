@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_name">Avisos de los trenes</string>
+    <string name="channel_desc">Aviso antes de cada tren de la alianza</string>
+</resources>

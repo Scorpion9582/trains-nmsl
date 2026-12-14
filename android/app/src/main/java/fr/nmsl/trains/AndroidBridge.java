@@ -53,7 +53,14 @@ public class AndroidBridge {
     public void setChannel(String channel) {
         WebUpdater.setChannel(activity, channel);
         activity.runOnUiThread(activity::refreshFromChannel);
-        toast("beta".equals(channel) ? "Passage en bêta : téléchargement…" : "Retour en version stable : téléchargement…");
+        toast(Tr.t(activity, "beta".equals(channel) ? "Passage en bêta : téléchargement…" : "Retour en version stable : téléchargement…"));
+    }
+
+    /** Langue choisie dans l'appli (pour les textes natifs). */
+    @JavascriptInterface
+    public void setLang(String l) {
+        if (l == null || !l.matches("[a-z]{2}")) return;
+        activity.getSharedPreferences("railly", Context.MODE_PRIVATE).edit().putString("lang", l).apply();
     }
 
     /** Version de l'APK installé, par ex. "1.2 (103)". */
@@ -148,10 +155,10 @@ public class AndroidBridge {
                     os.write(data);
                 }
             }
-            toast("Enregistré dans Téléchargements : " + name);
+            toast(Tr.t(activity, "Enregistré dans Téléchargements : ") + name);
             return true;
         } catch (Exception e) {
-            toast("Enregistrement impossible : " + name);
+            toast(Tr.t(activity, "Enregistrement impossible : ") + name);
             return false;
         }
     }
@@ -175,9 +182,9 @@ public class AndroidBridge {
             send.putExtra(Intent.EXTRA_STREAM, uri);
             send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.runOnUiThread(() ->
-                    activity.startActivity(Intent.createChooser(send, "Partager la vignette")));
+                    activity.startActivity(Intent.createChooser(send, Tr.t(activity, "Partager la vignette"))));
         } catch (Exception e) {
-            toast("Partage de l'image impossible");
+            toast(Tr.t(activity, "Partage de l'image impossible"));
         }
     }
 
@@ -191,11 +198,11 @@ public class AndroidBridge {
                 android.content.ClipboardManager cm = (android.content.ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                 android.content.ClipData clip = android.content.ClipData.newUri(activity.getContentResolver(), "Vignette Trains NMSL", uri);
                 cm.setPrimaryClip(clip);
-                if (Build.VERSION.SDK_INT < 33) toast("Vignette copiée");
+                if (Build.VERSION.SDK_INT < 33) toast(Tr.t(activity, "Vignette copiée"));
             });
             return true;
         } catch (Exception e) {
-            toast("Copie de l'image impossible");
+            toast(Tr.t(activity, "Copie de l'image impossible"));
             return false;
         }
     }
@@ -221,10 +228,10 @@ public class AndroidBridge {
                 if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdirs");
                 try (FileOutputStream os = new FileOutputStream(new File(dir, name))) { os.write(data); }
             }
-            toast("Image enregistrée dans la galerie (Trains NMSL)");
+            toast(Tr.t(activity, "Image enregistrée dans la galerie (Trains NMSL)"));
             return true;
         } catch (Exception e) {
-            toast("Enregistrement de l'image impossible");
+            toast(Tr.t(activity, "Enregistrement de l'image impossible"));
             return false;
         }
     }
@@ -246,7 +253,7 @@ public class AndroidBridge {
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_TEXT, text == null ? "" : text);
         activity.runOnUiThread(() ->
-                activity.startActivity(Intent.createChooser(send, "Partager le message")));
+                activity.startActivity(Intent.createChooser(send, Tr.t(activity, "Partager le message"))));
     }
 
     @JavascriptInterface

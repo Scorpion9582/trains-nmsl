@@ -54,20 +54,20 @@ ol li{margin:4px 0}
 """
 
 HEAD = """<!DOCTYPE html>
-<html lang="fr">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="icon" href="logo.png">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="{pre}logo.png">
+<link rel="apple-touch-icon" href="{pre}icon-180.png">
+<link rel="manifest" href="{pre}manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>{css}</style>
 </head>
 <body>
-<header class="top"><div class="wrap"><img src="logo.png" alt=""><div><a href="./">Railly</a><br><span>Alliance Train Manager</span></div></div></header>
+<header class="top"><div class="wrap"><img src="{pre}logo.png" alt=""><div><a href="./">Railly</a><br><span>Alliance Train Manager</span></div></div></header>
 <main class="wrap">
 """
 
@@ -77,24 +77,50 @@ def contact(c):
     return f'<a href="mailto:{escape(e)}">{escape(e)}</a>' if e else "adresse de contact communiquée prochainement"
 
 
-def foot(c):
-    sup = f' · <a href="{escape(c["kofi"])}">Soutenir Railly</a>' if c["kofi"] else ""
+LANGS = [("fr", "Français"), ("en", "English"), ("es", "Español"), ("de", "Deutsch"), ("it", "Italiano"), ("pt", "Português")]
+TRANSLATED = ("index.html", "guide.html", "nouveautes.html")
+UI_FR = dict(home="Accueil", guide="Guide", news="Nouveautés", privacy="Confidentialité", terms="Conditions d'utilisation", legal="Mentions légales",
+             foot="Railly est un outil non officiel, sans lien avec Last War: Survival ni son éditeur.", support="Soutenir Railly")
+
+
+def foot(c, lang="fr", pre="", here="index.html"):
+    u = UI_FR if lang == "fr" else UI[lang]
+    sup = f' · <a href="{escape(c["kofi"])}">{escape(u["support"])}</a>' if c["kofi"] else ""
+    page_ = here if here in TRANSLATED else "index.html"
+    switch = " · ".join(f'<a href="{pre}{"" if l == "fr" else l + "/"}{page_}" hreflang="{l}" lang="{l}"' + (' aria-current="page"' if l == lang else "") + f">{n}</a>" for l, n in LANGS)
     return f"""</main>
 <footer><div class="wrap">
-<nav><a href="./">Accueil</a><a href="guide.html">Guide</a><a href="nouveautes.html">Nouveautés</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d'utilisation</a><a href="mentions-legales.html">Mentions légales</a></nav>
-<p>© 2026 {escape(c["publisher"])} · Railly est un outil non officiel, sans lien avec Last War: Survival ni son éditeur{sup}.</p>
+<nav><a href="./">{escape(u["home"])}</a><a href="guide.html">{escape(u["guide"])}</a><a href="nouveautes.html">{escape(u["news"])}</a><a href="{pre}confidentialite.html">{escape(u["privacy"])}</a><a href="{pre}conditions.html">{escape(u["terms"])}</a><a href="{pre}mentions-legales.html">{escape(u["legal"])}</a></nav>
+<p>{switch}</p>
+<p>© 2026 {escape(c["publisher"])} · {escape(u["foot"].rstrip("."))}{sup}.</p>
 </div></footer>
 </body>
 </html>
 """
 
 
-def page(c, title, desc, body):
-    return HEAD.format(title=escape(title), desc=escape(desc), css=CSS) + body + foot(c)
+def page(c, title, desc, body, lang="fr", pre="", here="index.html"):
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{pre}{"" if l == "fr" else l + "/"}{here}">' for l, _ in LANGS) if here in TRANSLATED else ""
+    return HEAD.format(title=escape(title), desc=escape(desc), css=CSS, lang=lang, pre=pre).replace("</head>", alt + "\n</head>", 1) + body + foot(c, lang, pre, here)
+
+
+def page_lang(c, lang, kind):
+    """Pages traduites, générées dans docs/<langue>/."""
+    from site_texts import UI as U, CHANGES as CH, INDEX
+    from site_guides import GUIDE
+    u, pre = U[lang], "../"
+    fill = lambda h: h.replace("[[APK]]", escape(c["apk"])).replace("[[PRE]]", pre).replace("[[CONTACT]]", contact(c))
+    if kind == "index.html":
+        return page(c, u["t_index"], u["d_index"], fill(INDEX[lang]), lang, pre, kind)
+    if kind == "guide.html":
+        return page(c, u["t_guide"], u["d_guide"], '<article class="doc">' + fill(GUIDE[lang]) + "</article>", lang, pre, kind)
+    rel = "".join(f'<section class="box rel"><p class="when">{escape(d)}</p><ul>' + "".join(f"<li>{escape(i)}</li>" for i in items) + "</ul></section>" for d, items in CH[lang])
+    return page(c, u["t_news"], u["d_news"], f'<article class="doc"><h1 style="font-size:44px">{escape(u["news_h"])}</h1><p class="meta">{escape(u["news_lead"])}</p>{rel}</article>', lang, pre, kind)
 
 
 def index(c):
     return page(c, "Railly – Alliance Train Manager", "Organise la rotation des trains de ton alliance Last War : planning, absences, remplacements, messages et vignettes. Gratuit, sans compte.", f"""
+<script>try{{if(!sessionStorage.getItem("railly-lang-redirect")){{sessionStorage.setItem("railly-lang-redirect","1");const l=(navigator.language||"fr").slice(0,2).toLowerCase();if(l!=="fr")location.replace((["en","es","de","it","pt"].includes(l)?l:"en")+"/")}}}}catch(e){{}}</script>
 <section class="hero">
   <div>
     <h1>Les trains de ton alliance, <b>sans tableur</b>.</h1>
@@ -244,6 +270,7 @@ def mentions(c):
 # Nouveautés : la plus récente en premier. Ajouter une entrée à chaque mise à jour diffusée en stable.
 CHANGES = [
     ("14 décembre 2026", [
+        "Railly est maintenant disponible en anglais, espagnol, allemand, italien et portugais, avec une langue à part pour les messages, vignettes et rappels (Réglages › Langue).",
         "Sauvegarde automatique chaque semaine : sur Android, dans Téléchargements › Railly (les 4 dernières sont gardées) ; sur iPhone et ordinateur, un rappel. Nécessite le dernier APK.",
         "Encadré « Quoi de neuf ? » au lancement après une mise à jour.",
         "Nouveau logo Railly : un train jaune entre deux flèches de rotation, pour l'icône de l'appli, le site et les notifications.",
@@ -271,7 +298,7 @@ def nouveautes(c):
     rel = "".join(
         f'<section class="box rel"><p class="when">{escape(d)}</p><ul>' + "".join(f"<li>{escape(i)}</li>" for i in items) + "</ul></section>"
         for d, items in CHANGES)
-    return page(c, "Nouveautés – Railly", "Historique des mises à jour de Railly – Alliance Train Manager.", f"""
+    return page(c, "Nouveautés – Railly", "Historique des mises à jour de Railly – Alliance Train Manager.", here="nouveautes.html", body=f"""
 <article class="doc">
 <h1 style="font-size:44px">Nouveautés</h1>
 <p class="meta">Les évolutions de Railly, de la plus récente à la plus ancienne. L'appli se met à jour toute seule au lancement.</p>
@@ -281,7 +308,7 @@ def nouveautes(c):
 
 
 def guide(c):
-    return page(c, "Guide d'utilisation – Railly", "Bien démarrer avec Railly : liste des membres, planning, absences, remplacements, messages, vignettes et sauvegarde.", """
+    return page(c, "Guide d'utilisation – Railly", "Bien démarrer avec Railly : liste des membres, planning, absences, remplacements, messages, vignettes et sauvegarde.", here="guide.html", body="""
 <article class="doc">
 <h1 style="font-size:44px">Guide d'utilisation</h1>
 <p class="meta">Tout ce qu'il faut pour gérer les trains de ton alliance avec Railly.</p>
@@ -294,7 +321,7 @@ def guide(c):
 <li><a href="#diffuser">Messages, affiches et calendriers</a></li>
 <li><a href="#perso">Personnaliser</a></li>
 <li><a href="#sauvegarde">Sauvegarde et passage de relais</a></li>
-<li><a href="#maj">Mises à jour</a></li>
+<li><a href="#maj">Mises à jour et langue</a></li>
 <li><a href="#faq">Questions fréquentes</a></li>
 </ol>
 
@@ -355,8 +382,9 @@ def guide(c):
 <li><strong>Passer la main à un autre officier</strong> (vacances, départ) : envoie-lui ta sauvegarde, il la restaure chez lui. Au retour, il te renvoie la sienne.</li>
 </ul>
 
-<h2 id="maj">9. Mises à jour</h2>
+<h2 id="maj">9. Mises à jour et langue</h2>
 <p>L'appli se met à jour toute seule au lancement, sans perdre tes données. Les évolutions sont listées dans <a href="nouveautes.html">Nouveautés</a>. Pour essayer les nouveautés avant tout le monde : <kbd>Réglages</kbd> → <em>Notifications</em> → <em>Canal de mise à jour</em> → Bêta.</p>
+<p>Railly suit la langue de ton téléphone (français, anglais, espagnol, allemand, italien ou portugais). Dans <kbd>Réglages</kbd> → <em>Langue</em>, tu peux changer la langue de l'appli et choisir une autre langue pour les messages, vignettes et rappels : pratique pour une alliance internationale.</p>
 
 <h2 id="faq">10. Questions fréquentes</h2>
 <h3>Combien de temps dure un cycle ?</h3>
@@ -372,7 +400,16 @@ def guide(c):
 
 
 def main():
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parent))
+    from site_texts import UI as _U
+    globals()["UI"] = _U
     c = CONFIG
+    for l, _ in LANGS[1:]:
+        (ROOT / "docs" / l).mkdir(exist_ok=True)
+        for kind in TRANSLATED:
+            (ROOT / "docs" / l / kind).write_text(page_lang(c, l, kind), encoding="utf-8")
+        print("écrit docs/" + l + "/")
     for name, fn in [("index.html", index), ("confidentialite.html", confidentialite),
                      ("conditions.html", conditions), ("mentions-legales.html", mentions),
                      ("guide.html", guide), ("nouveautes.html", nouveautes)]:
