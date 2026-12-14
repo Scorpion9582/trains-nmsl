@@ -13,7 +13,7 @@ CONFIG = {
     "publisher": "Scorpion9582",
     "email": "support.railly@gmail.com",  # adresse de contact publique
     "kofi": "",             # lien de soutien, ex. https://ko-fi.com/railly
-    "updated": "11 décembre 2026",
+    "updated": "11 décembre 2026",  # date des documents légaux
     "apk": "https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk",
     "repo": "https://github.com/Scorpion9582/trains-nmsl",
 }
@@ -46,6 +46,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
 .shots{display:flex;gap:14px;justify-content:center;align-items:center}.shots img{width:48%;max-width:260px;border-radius:18px;border:2px solid #2a2a4a;box-shadow:0 10px 40px rgba(0,229,255,.12)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
 .grid .box h3{font-size:22px;color:var(--cy)}
+.toc{columns:2 240px;padding-left:20px}.doc h3{font-size:22px;color:var(--cy);margin-top:1.2em}.doc kbd{font:inherit;font-weight:600;background:#22223d;border:1px solid #3a3a60;border-radius:6px;padding:0 6px;white-space:nowrap}
+.rel h2{color:var(--sig)}.rel .when{color:var(--mut);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 ol li{margin:4px 0}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -79,7 +81,7 @@ def foot(c):
     sup = f' · <a href="{escape(c["kofi"])}">Soutenir Railly</a>' if c["kofi"] else ""
     return f"""</main>
 <footer><div class="wrap">
-<nav><a href="./">Accueil</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d'utilisation</a><a href="mentions-legales.html">Mentions légales</a></nav>
+<nav><a href="./">Accueil</a><a href="guide.html">Guide</a><a href="nouveautes.html">Nouveautés</a><a href="confidentialite.html">Confidentialité</a><a href="conditions.html">Conditions d'utilisation</a><a href="mentions-legales.html">Mentions légales</a></nav>
 <p>© 2026 {escape(c["publisher"])} · Railly est un outil non officiel, sans lien avec Last War: Survival ni son éditeur{sup}.</p>
 </div></footer>
 </body>
@@ -128,6 +130,8 @@ def index(c):
     <p class="meta" style="color:var(--mut);font-size:15px">Important : lance-la toujours depuis l'icône, Safari peut effacer les données d'un site non ajouté à l'écran d'accueil. Fais une sauvegarde .json de temps en temps. Pas de notifications sur iPhone.</p></div>
   <div class="box"><h3>Ordinateur</h3><p>Ouvre <a href="app/">la version web</a> dans ton navigateur. Elle fonctionne aussi hors ligne une fois chargée.</p></div>
 </div>
+
+<p style="margin-top:20px">Besoin d'aide pour démarrer ? Lis le <a href="guide.html">guide d'utilisation</a>. Les dernières évolutions sont dans <a href="nouveautes.html">Nouveautés</a>.</p>
 
 <h2 style="font-size:34px;margin-top:48px">Contact</h2>
 <p>Un bug, une idée ? Utilise <strong>Réglages → À propos → Contact et signalement</strong> dans l'appli, ou écris à {contact(c)}.</p>
@@ -237,11 +241,138 @@ def mentions(c):
 </article>
 """)
 
+# Nouveautés : la plus récente en premier. Ajouter une entrée à chaque mise à jour diffusée en stable.
+CHANGES = [
+    ("14 décembre 2026", [
+        "Nouveau logo Railly : un train jaune entre deux flèches de rotation, pour l'icône de l'appli, le site et les notifications.",
+        "Choix du logo de l'alliance dans Réglages → Alliance : cinq logos prêts à l'emploi, un logo avec les lettres de ton alliance, ou ta propre image.",
+        "Thème personnalisé pour les affiches : couleurs, titre, sous-titre et motif, ou couleurs reprises de ton logo.",
+        "Guide d'utilisation et page Nouveautés, accessibles depuis Réglages → À propos.",
+    ]),
+    ("11 décembre 2026", [
+        "L'appli devient Railly – Alliance Train Manager et s'ouvre à toutes les alliances : nom et logo configurables.",
+        "Deux canaux de mise à jour : stable pour tous, bêta pour tester les nouveautés en avant-première.",
+        "Nouvelle rubrique À propos : contact et signalement de bug, documents légaux, site.",
+        "Mise à jour automatique plus fiable.",
+    ]),
+    ("9 décembre 2026", [
+        "Première version : rotation automatique des 2 trains (1 conducteur et 1 VIP chacun), import de la liste des membres, absences.",
+        "Remplacement d'un joueur, par échange de tours ou remplacement simple, sans décaler les autres.",
+        "Message du jour à coller dans le chat et vignette illustrée à copier, partager ou enregistrer dans l'album.",
+        "Thèmes de saison animés (neige, confettis, notes…) et thème Cyber néon par défaut.",
+        "Appli Android avec rappel quotidien et mise à jour automatique.",
+    ]),
+]
+
+
+def nouveautes(c):
+    rel = "".join(
+        f'<section class="box rel"><p class="when">{escape(d)}</p><ul>' + "".join(f"<li>{escape(i)}</li>" for i in items) + "</ul></section>"
+        for d, items in CHANGES)
+    return page(c, "Nouveautés – Railly", "Historique des mises à jour de Railly – Alliance Train Manager.", f"""
+<article class="doc">
+<h1 style="font-size:44px">Nouveautés</h1>
+<p class="meta">Les évolutions de Railly, de la plus récente à la plus ancienne. L'appli se met à jour toute seule au lancement.</p>
+{rel}
+</article>
+""")
+
+
+def guide(c):
+    return page(c, "Guide d'utilisation – Railly", "Bien démarrer avec Railly : liste des membres, planning, absences, remplacements, messages, vignettes et sauvegarde.", """
+<article class="doc">
+<h1 style="font-size:44px">Guide d'utilisation</h1>
+<p class="meta">Tout ce qu'il faut pour gérer les trains de ton alliance avec Railly.</p>
+<ol class="toc">
+<li><a href="#demarrer">Démarrer en 5 minutes</a></li>
+<li><a href="#quotidien">Au quotidien</a></li>
+<li><a href="#absences">Absences</a></li>
+<li><a href="#remplacer">Remplacer un joueur, modifier un jour</a></li>
+<li><a href="#membres">Arrivées et départs</a></li>
+<li><a href="#diffuser">Messages, affiches et calendriers</a></li>
+<li><a href="#perso">Personnaliser</a></li>
+<li><a href="#sauvegarde">Sauvegarde et passage de relais</a></li>
+<li><a href="#maj">Mises à jour</a></li>
+<li><a href="#faq">Questions fréquentes</a></li>
+</ol>
+
+<h2 id="demarrer">1. Démarrer en 5 minutes</h2>
+<ol>
+<li><strong>Nom de l'alliance</strong> : au premier lancement, indique le nom ou le tag de ton alliance, puis <kbd>Valider</kbd>. Il apparaît dans le titre, les messages, les vignettes et les rappels.</li>
+<li><strong>Liste des membres</strong> : onglet <kbd>Membres</kbd> → <em>Importer une liste</em>. Colle un pseudo par ligne, ou choisis un fichier CSV (pseudo ; rang ; puissance). Touche <kbd>Prévisualiser</kbd>, vérifie, puis importe.</li>
+<li><strong>Ordre de passage</strong> : l'ordre de la liste est l'ordre des conducteurs. Change-le avec les flèches <kbd>↑</kbd> <kbd>↓</kbd>, ou utilise <kbd>Mélanger l'ordre</kbd>.</li>
+<li><strong>Date de début</strong> : onglet <kbd>Réglages</kbd> → <em>Date de début</em>, puis <kbd>Enregistrer</kbd>. Le planning du cycle complet s'affiche.</li>
+<li><strong>Horaires (facultatif)</strong> : indique l'heure des trains 1 et 2 si ton alliance a des heures fixes, et l'heure du rappel quotidien.</li>
+</ol>
+
+<h2 id="quotidien">2. Au quotidien</h2>
+<ul>
+<li>L'onglet <kbd>Planning</kbd> montre les trains du jour : conducteur et VIP de chaque train.</li>
+<li><kbd>Copier le message du jour</kbd> : un texte prêt à coller dans le chat d'alliance ou sur Discord.</li>
+<li><kbd>Copier la vignette du jour</kbd> : une image carrée du jour. Sur Android, elle est aussi enregistrée dans l'album : dans le jeu, ajoute-la au chat avec le bouton « + ».</li>
+<li>Sur Android, une notification te rappelle chaque jour les trains, à l'heure choisie dans les réglages.</li>
+</ul>
+
+<h2 id="absences">3. Absences</h2>
+<p>Onglet <kbd>Absences</kbd> : choisis le membre, les dates <em>du</em> et <em>au</em>, un motif si tu veux, puis <kbd>Ajouter</kbd>. Le membre est sauté pendant son absence, garde sa place et passe dès son retour. Les autres avancent d'un cran.</p>
+
+<h2 id="remplacer">4. Remplacer un joueur, modifier un jour</h2>
+<ul>
+<li><strong>Remplacer</strong> : sur le jour concerné du planning, touche <kbd>Remplacer</kbd>. En <em>échange de tours</em>, les deux joueurs inversent leurs passages. En <em>remplacement simple</em>, le remplaçant passe ce jour-là sans que la rotation des autres bouge.</li>
+<li><strong>Modifier</strong> : <kbd>Modifier</kbd> permet de choisir à la main les 4 personnes d'un jour. <kbd>Rétablir l'automatique</kbd> annule la modification.</li>
+<li>Après un changement, un encadré récapitule les jours modifiés : tu peux copier le message des changements ou créer l'affiche correspondante.</li>
+</ul>
+
+<h2 id="membres">5. Arrivées et départs</h2>
+<ul>
+<li><strong>Nouveau membre</strong> : onglet <kbd>Membres</kbd> → <em>Ajouter un membre</em>. Il est ajouté à la fin de la rotation.</li>
+<li><strong>Départ</strong> : <kbd>Retirer</kbd> sur sa ligne. Il passe dans <em>Anciens membres</em> avec son historique ; <kbd>Réintégrer</kbd> le remet dans la rotation s'il revient.</li>
+<li><strong>Historique d'un joueur</strong> : tape son pseudo dans la recherche de l'onglet Membres pour voir ses passages et ses prochains tours.</li>
+<li>Les jours passés sont figés : modifier la liste ne change jamais ce qui a déjà eu lieu.</li>
+</ul>
+
+<h2 id="diffuser">6. Messages, affiches et calendriers</h2>
+<ul>
+<li><strong>Messages</strong> : onglet <kbd>Diffusion</kbd> → message d'un jour ou <kbd>Copier les 7 jours suivants</kbd>.</li>
+<li><strong>Affiches</strong> : vignette du jour, jour choisi, 7 jours, cycle complet ou derniers changements. Choisis le contenu et le thème, puis télécharge ou copie l'image.</li>
+<li><strong>Calendriers (.ics)</strong> : le calendrier de l'alliance (30 jours), ou celui d'un seul membre avec ses tours. Envoie-le-lui en privé : une fois ouvert sur son téléphone, il reçoit un rappel avant chacun de ses tours.</li>
+</ul>
+
+<h2 id="perso">7. Personnaliser</h2>
+<ul>
+<li><strong>Logo de l'alliance</strong> : <kbd>Réglages</kbd> → <em>Alliance</em>. Choisis un logo prêt à l'emploi, celui avec les lettres de ton alliance, ou importe ton image (carrée de préférence). Il apparaît dans le bandeau et sur les affiches.</li>
+<li><strong>Thèmes</strong> : l'appli et les affiches changent de couleurs selon la saison (Noël, Halloween, été…). Tu peux choisir un thème fixe et couper les animations dans <em>Thèmes de saison</em>.</li>
+<li><strong>Thème personnalisé</strong> pour les affiches : onglet Diffusion → <em>Thème personnalisé</em> (couleurs, titre, motif, couleurs du logo).</li>
+</ul>
+
+<h2 id="sauvegarde">8. Sauvegarde et passage de relais</h2>
+<ul>
+<li>Tes données restent sur ton appareil. Fais de temps en temps <kbd>Sauvegarde complète (.json)</kbd> dans l'onglet Diffusion.</li>
+<li><strong>Changer de téléphone</strong> : installe Railly sur le nouveau, puis <em>Restaurer une sauvegarde</em> avec ton fichier .json.</li>
+<li><strong>Passer la main à un autre officier</strong> (vacances, départ) : envoie-lui ta sauvegarde, il la restaure chez lui. Au retour, il te renvoie la sienne.</li>
+</ul>
+
+<h2 id="maj">9. Mises à jour</h2>
+<p>L'appli se met à jour toute seule au lancement, sans perdre tes données. Les évolutions sont listées dans <a href="nouveautes.html">Nouveautés</a>. Pour essayer les nouveautés avant tout le monde : <kbd>Réglages</kbd> → <em>Notifications</em> → <em>Canal de mise à jour</em> → Bêta.</p>
+
+<h2 id="faq">10. Questions fréquentes</h2>
+<h3>Combien de temps dure un cycle ?</h3>
+<p>La moitié du nombre de membres, en jours : chaque jour, 2 conducteurs et 2 VIP passent. Avec 80 membres, un cycle dure 40 jours.</p>
+<h3>Pourquoi le premier VIP n'est-il pas le premier de la liste ?</h3>
+<p>Les VIP suivent le même ordre que les conducteurs, décalé d'une demi-liste. Ainsi, personne n'est conducteur et VIP à la même période, et il y a toujours 4 personnes différentes par jour.</p>
+<h3>Faut-il mon compte du jeu ?</h3>
+<p>Non. Railly ne se connecte pas au jeu et ne demande aucun identifiant.</p>
+<h3>Un problème ou une idée ?</h3>
+<p>Dans l'appli : <kbd>Réglages</kbd> → <em>À propos</em> → <em>Contact et signalement</em>.</p>
+</article>
+""")
+
 
 def main():
     c = CONFIG
     for name, fn in [("index.html", index), ("confidentialite.html", confidentialite),
-                     ("conditions.html", conditions), ("mentions-legales.html", mentions)]:
+                     ("conditions.html", conditions), ("mentions-legales.html", mentions),
+                     ("guide.html", guide), ("nouveautes.html", nouveautes)]:
         (ROOT / "docs" / name).write_text(fn(c), encoding="utf-8")
         print("écrit docs/" + name)
 

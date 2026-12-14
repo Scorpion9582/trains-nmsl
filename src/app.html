@@ -123,7 +123,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div>
 <div id="setup" class="card" hidden style="margin-top:18px;border:2px solid var(--sig)">
   <h3 style="font-size:24px;margin-bottom:6px">Bienvenue sur Railly</h3>
-  <p class="note">Indique le nom ou le tag de ton alliance : il apparaîtra dans le titre, les messages, les vignettes, les affiches et les rappels. Tu pourras le changer dans Réglages.</p>
+  <p class="note">Indique le nom ou le tag de ton alliance : il apparaîtra dans le titre, les messages, les vignettes, les affiches et les rappels. Tu pourras le changer dans Réglages. Besoin d'aide ? <a href="https://scorpion9582.github.io/trains-nmsl/guide.html" target="_blank" rel="noopener">Guide d'utilisation</a>.</p>
   <div class="row"><label>Nom de l'alliance<input id="setally" maxlength="24" placeholder="ex. NMSL" autocomplete="off"></label><button class="pri" id="setgo">Valider</button></div>
 </div>
 <section id="s-planning">
@@ -283,6 +283,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <p style="margin:0 0 8px">Railly est gratuit et sans publicité. S'il te fait gagner du temps, tu peux soutenir son développement.</p>
       <a class="btnlink pri" id="suplink" target="_blank" rel="noopener">Soutenir Railly</a>
     </div>
+    <h3 style="font-size:19px;margin:14px 0 6px">Aide</h3>
+    <div class="row" id="helplinks"></div>
     <h3 style="font-size:19px;margin:14px 0 6px">Contact et signalement</h3>
     <div class="row" id="contactbtns"></div>
     <p class="note" id="contactnote"></p>
@@ -899,7 +901,7 @@ const CHANNEL='dev';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-11.5';
+const PAGEV='2026-12-14.1';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
@@ -982,6 +984,7 @@ function renderAbout(){const ver=AB?.appVersion?' · appli Android '+AB.appVersi
       cb.innerHTML=`<a class="btnlink" href="${esc(mailto('bug','Bug','Que s\'est-il passé ?\n\nQu\'attendais-tu ?\n\nÉtapes pour reproduire :\n1. \n2. '))}">Signaler un bug</a><a class="btnlink" href="${esc(mailto('idee','Idée','Ton idée ou ta suggestion :\n'))}">Proposer une idée</a><a class="btnlink" href="${esc(mailto('','Demande',''))}">Autre demande</a>`+(APPCFG.form?`<a class="btnlink" href="${esc(APPCFG.form)}" target="_blank" rel="noopener">Formulaire en ligne</a>`:'')+'<button id="techcp">Copier les infos techniques</button>';
       $('#contactnote').textContent='Ton appli mail s\'ouvre avec un message prêt. Les infos techniques (versions, système) sont ajoutées pour aider à corriger, mais jamais tes membres ni ton planning. Contact : '+APPCFG.email;
     }else{cb.innerHTML='<button id="techcp">Copier les infos techniques</button>';$('#contactnote').textContent='L\'adresse de contact sera bientôt disponible.'}
+    $('#helplinks').innerHTML=[['guide.html','Guide d\'utilisation'],['nouveautes.html','Nouveautés']].map(([f,t])=>`<a class="btnlink" href="${esc(APPCFG.site+f)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
     $('#legallinks').innerHTML=LEGAL.map(([f,t])=>`<a class="btnlink" href="${esc(APPCFG.site+f)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
     $('#techcp').addEventListener('click',async()=>{const t=techInfo();try{await navigator.clipboard.writeText(t);flash($('#abmsg'),'Infos techniques copiées.')}catch(e){$('#contactnote').textContent=t}});}
   $('#abcopy').textContent='© '+APPCFG.year+' '+APPCFG.publisher+' · Tous droits réservés · Logo et nom Railly propriété de l\'éditeur.'}
