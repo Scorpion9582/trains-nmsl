@@ -1,179 +1,195 @@
-# Trains NMSL : documentation technique
+# Railly – Alliance Train Manager : documentation technique
 
-Ce document décrit le fonctionnement interne de l'application Trains NMSL : la page web commune et l'enveloppe Android. Pour compiler et installer, voir `README.md`.
+Ce document décrit le fonctionnement interne de Railly : la page web commune, l'enveloppe Android, le site et les outils du dépôt `Scorpion9582/trains-nmsl`. Mise à jour : 14 décembre 2026.
 
 ## 1. Vue d'ensemble
 
 | Élément | Rôle |
 |---|---|
-| `app/src/main/assets/www/index.html` | L'application complète : HTML, CSS et JavaScript dans un seul fichier, sans bibliothèque externe (seules les polices Google Fonts sont chargées si le réseau est disponible). |
-| Version Claude | La même page, publiée comme artefact Claude. Elle stocke ses données dans la base de l'artefact. |
-| Version Android | Une WebView qui affiche la page depuis les assets et lui fournit un pont natif (`AndroidBridge`) pour les fichiers, le partage et les notifications. |
+| `src/app.html` | Source de l'appli : HTML, CSS et JavaScript dans un seul fichier. Bibliothèque externe chargée seulement à la demande : lecture de texte dans les images (Tesseract.js, voir §9). |
+| `web/index.html`, `web/beta/index.html` | Pages publiées (stable, bêta) que l'APK télécharge au lancement. |
+| `docs/` | Site GitHub Pages : accueil, guide, nouveautés (6 langues), pages légales, versions web `app/` et `beta/`. |
+| `android/` | Enveloppe Android : WebView, pont natif `AndroidBridge`, rappels, widget, sauvegarde automatique. |
+| `i18n/` | Traductions de l'appli (voir §10). |
+| `tools/` | `publish.py` (canaux), `site.py` (site), `i18n.py` et `i18n_dom.py` (traductions). |
+| Version Claude | La même page publiée comme artefact Claude ; données dans la base de l'artefact. |
 
-La page détecte son environnement au démarrage :
-
-- `window.claude` présent : mode **Claude** (base synchronisée, téléchargements, génération de thème par Claude, notifications de bureau) ;
-- `window.AndroidBridge` présent : mode **Android** (stockage local, fichiers dans Téléchargements, partage, rappels natifs) ;
-- ni l'un ni l'autre : mode **local** (navigateur seul, stockage `localStorage`).
+La page détecte son environnement au démarrage : `window.claude` (mode **Claude**, base synchronisée), `window.AndroidBridge` (mode **Android**), sinon mode **local** (navigateur, `localStorage`).
 
 ## 2. Modèle de données
 
-L'état tient dans un objet `S` :
-
 ```js
 S = {
-  cfg:     { start, time1, time2, alarm, keep, theme, appTheme, custom, periods, ckpt },
-  members: [ { id, name, rank, power, added, left, order } ],
+  cfg:     { start, time1, time2, remind, alarm, keep, theme, appTheme, custom, periods, ckpt,
+             ally, logo, logoPick, msgLang, rules, anim },
+  members: [ { id, name, rank, power, added, left, order, excluded } ],
   abs:     { <id>: { id, mid, from, to, note } },
-  days:    { <AAAA-MM-JJ>: { d, c1, v1, c2, v2, kind } }
+  days:    { <AAAA-MM-JJ>: { d, c1, v1, c2, v2, kind } },
+  subs:    { <id>: { id, d, i, from, to, pair } | { id, d, i, mid, kind } }
 }
 ```
 
 | Champ | Description |
 |---|---|
-| `cfg.start` | Date de début de la rotation (AAAA-MM-JJ). |
-| `cfg.time1`, `cfg.time2` | Heures des trains 1 et 2 (HH:MM). |
+| `cfg.start` | Date de début de la rotation. |
+| `cfg.time1`, `cfg.time2` | Heures des trains (facultatives). Sans heures : un rappel quotidien à `cfg.remind`. |
 | `cfg.alarm` | Minutes de rappel avant chaque train. |
-| `cfg.keep` | Durée d'historique conservé en jours (182, 365 ou 730). |
+| `cfg.keep` | Historique conservé (182, 365 ou 730 jours). |
 | `cfg.theme` / `cfg.appTheme` | Thème des affiches / de l'appli : `auto`, une clé de thème, ou `custom`. |
-| `cfg.periods` | Dates personnalisées des thèmes de saison : `{ <clé>: { s:'MM-JJ', e:'MM-JJ', off } }`. |
-| `cfg.ckpt` | Point de reprise de la rotation après effacement de l'historique (voir §4). |
-| `members[].added` | Date d'entrée dans la rotation (`''` = depuis le début). |
-| `members[].left` | Date de départ (`null` = membre actif). Un membre parti garde son historique. |
-| `members[].order` | Ordre de passage. |
+| `cfg.periods` | Dates personnalisées des thèmes de saison. |
+| `cfg.ckpt` | Point de reprise de la rotation après effacement de l'historique (§4). |
+| `cfg.ally` | Nom ou tag de l'alliance (24 caractères). |
+| `cfg.logo` / `cfg.logoPick` | Logo importé (image base64) / logo prêt à l'emploi choisi (§8). |
+| `cfg.msgLang` | Langue des messages, vignettes, affiches, rappels et calendriers ; vide = langue de l'appli. |
+| `cfg.rules` | Règles de rotation : `{ c: [rangs] | null, v: [rangs] | null }` ; `null` = tous les membres. |
+| `members[].rank` | Rang `R1` à `R5` (normalisé à l'import et réglable dans l'onglet Membres). |
+| `members[].excluded` | `true` : membre gardé dans la liste mais jamais planifié. |
+| `members[].left` | Date de départ (`null` = actif). Un membre parti garde son historique. |
 | `days[d].kind` | `frozen` : jour passé figé automatiquement. `manual` : jour modifié à la main. |
+| `subs` sans `kind` | Remplacement (échange de tours : deux entrées liées par `pair` ; remplacement simple : une entrée). |
+| `subs` `kind: 'skip'` | Tour perdu : `mid` est retiré du tour du jour `d`, sans être replanifié. |
+| `subs` `kind: 'noshow'` | « Pas venu » : signalement seul, sans effet sur le planning. |
 
-Seuls les jours figés ou modifiés sont stockés. Tous les autres sont recalculés à la demande.
+Seuls les jours figés ou modifiés sont stockés ; tous les autres sont recalculés à la demande. La langue de l'appli (`railly-lang`), l'état de la sauvegarde automatique (`railly-autobak`), le « Quoi de neuf » vu (`railly-news`) et le rappel de soutien (`railly-support`) sont des préférences de l'appareil, en `localStorage`, hors de `S`.
 
 ### Stockage
 
 | Mode | Emplacement |
 |---|---|
-| Claude | Documents `nmsl/config`, `nmsl/members`, collections `nmsl/data/absences` et `nmsl/data/days`. Le document `nmsl/upcoming` contient les 30 prochains jours, déjà calculés, pour un usage externe (tâche programmée). Règles : lecture et écriture réservées au propriétaire (niveau `admin`). |
+| Claude | Documents `nmsl/config`, `nmsl/members`, collections `nmsl/data/absences`, `nmsl/data/days`, `nmsl/data/subs` ; `nmsl/upcoming` (30 prochains jours calculés). Accès réservé au propriétaire. |
 | Android / local | Clé `localStorage` `nmsl-trains-v1` (objet `S` complet en JSON). |
 
-La sauvegarde `.json` (onglet Diffusion) exporte `S` entier. La restauration valide chaque champ avant de l'écrire.
+La sauvegarde `.json` exporte `S` entier ; la restauration valide chaque champ.
 
 ## 3. Moteur de rotation : `simulate(fin)`
 
-Le planning est recalculé jour par jour, de la date de début (ou du point de reprise) jusqu'à `fin`. La fonction est déterministe : mêmes données, même résultat.
+Recalcul jour par jour, de la date de début (ou du point de reprise) jusqu'à `fin`. Déterministe : mêmes données, même résultat.
 
 Pour chaque jour :
 
-1. **Membres actifs** : `added <= jour` et (`left` vide ou `jour < left`).
-2. **Files d'attente** : une file des conducteurs (`cQ`) et une file des VIP (`vQ`).
-   - Au départ, `cQ` suit l'ordre de la liste, et `vQ` suit le même ordre décalé de `ceil(N/2)`. Avec 81 membres, le premier VIP est donc le 42e de la liste.
-   - Les membres partis sont retirés des files, et les nouveaux sont ajoutés à la fin.
-3. **Fin de cycle** : quand une file est vide, elle est remplie à nouveau (même ordre, même décalage pour les VIP) et le numéro de cycle augmente.
-4. **Absents** : un membre en absence ce jour-là est sauté. Il reste en tête de file et passe dès son retour.
-5. **Choix du jour** : 2 conducteurs pris dans `cQ`, puis 2 VIP pris dans `vQ`, en excluant les conducteurs du jour. On a donc toujours 4 personnes différentes. S'il n'y a pas assez de monde dans une file (fin de cycle, absences), on prend dans le cycle suivant. Ces membres sont alors marqués « déjà passés » pour ce cycle suivant (`cNext` / `vNext`).
-6. **Jour stocké** (figé ou manuel) : on l'utilise tel quel, et on retire les personnes concernées des files.
+1. **Membres actifs** : `added <= jour`, pas encore partis, et non exclus (`excluded`).
+2. **Viviers par rôle** : `actC` (conducteurs) et `actV` (VIP) = membres actifs autorisés par `cfg.rules` (`elig()`, rang normalisé par `rk()`). Sans règle, les deux viviers sont égaux à la liste active.
+3. **Files** : `cQ` suit l'ordre de `actC` ; `vQ` suit l'ordre de `actV` décalé d'une demi-liste (avec 81 membres, le premier VIP est le 42e). Les membres partis ou exclus sortent des files, les nouveaux et les réintégrés entrent à la fin.
+4. **Fin de cycle** : file vide → remplie à nouveau, numéro de cycle +1.
+5. **Absents** (`abs`) : sautés, gardent leur place, passent dès leur retour.
+6. **Tour perdu** (`subs` `skip`) : le membre est ignoré ce jour-là, puis retiré de sa file et compté comme passé ; le suivant prend la place.
+7. **Choix du jour** : 2 conducteurs pris dans `cQ`, puis 2 VIP dans `vQ`, toujours 4 personnes différentes. S'il manque du monde, on prend dans le cycle suivant du même vivier (`cNext` / `vNext`).
+8. **Jour stocké** (figé ou manuel) : utilisé tel quel.
+9. **Remplacements** : la rotation compte le tour de la personne prévue, l'affichage montre le remplaçant.
 
-Chaque jour renvoyé contient `{ d, p:[c1,v1,c2,v2], ov, cyc, cLeft, vLeft, n, away }`. Le tableau renvoyé porte aussi `state`, l'état des files à la fin, qui sert au point de reprise.
+Chaque jour renvoyé contient `{ d, p, o, sb, sk, ns, ov, cyc, cLeft, vLeft, n, nc, nv, away }` (`p` affiché, `o` prévu, `sk`/`ns` tours perdus et « pas venu », `nc`/`nv` tailles des viviers). Le tableau porte aussi `state`, l'état des files, pour le point de reprise.
 
-### Historique figé
+**Historique figé :** avant toute modification (membres, ordre, rangs si une règle est active, exclusion, absences, tours perdus, règles, date de début), `freeze()` enregistre comme `frozen` les jours passés non stockés. Le passé ne bouge jamais.
 
-Avant toute modification (membres, ordre, absences, date de début), `freeze()` enregistre comme `frozen` tous les jours passés pas encore stockés. Changer la liste ne modifie donc jamais ce qui a déjà eu lieu.
+**Non-régression :** sans règle ni exclusion, le résultat est identique à la version précédente (vérifié sur 4 semaines, 81 membres, absences, arrivée tardive, départ et remplacement).
+
+**Limite connue :** si le seul membre restant d'un cycle est absent longtemps, la rotation peut se bloquer (« — » dans le planning). Correction proposée, non faite à ce jour.
 
 ## 4. Effacement de l'historique : `purge()`
 
-Appelée par `freeze()`, au plus une fois par mois, quand l'historique dépasse `cfg.keep` jours :
+Au plus une fois par mois, quand l'historique dépasse `cfg.keep` : l'état des files à la date limite est enregistré dans `cfg.ckpt`, puis les jours, absences, remplacements et membres partis antérieurs sont supprimés. La rotation à venir reste strictement identique.
 
-1. on calcule l'état des files à la date limite et on l'enregistre dans `cfg.ckpt` ;
-2. on supprime les jours stockés antérieurs, les absences terminées avant cette date et les membres partis avant cette date.
+## 5. Suivi des changements, membres, sanctions
 
-Ensuite, `simulate` repart de `ckpt.d` avec l'état sauvegardé : la rotation à venir reste strictement identique. Un test sur 420 jours avec absences et arrivée tardive l'a vérifié.
-
-## 5. Suivi des changements
-
-`render()` appelle `trackChanges()`, qui compare les 60 prochains jours avant et après une action. La comparaison n'a lieu que dans les 8 secondes qui suivent un clic dans l'appli, pour ignorer les simples chargements. Les différences s'accumulent dans `lastChg` jusqu'à ce que tu fermes l'encadré. Elles servent :
-
-- au message des changements ;
-- à l'affiche des changements ;
-- aux calendriers .ics à renvoyer aux membres concernés.
-
-Quand tu ajoutes une absence ou retires un membre, les jours futurs modifiés à la main qui le concernent repassent en automatique.
-
-## 5 bis. Recherche de membre
-
-Onglet Membres : champ avec autocomplétion sur les membres actifs et anciens (tant qu'ils sont dans l'historique conservé). La comparaison ignore la casse, les accents et quelques caractères spéciaux (∀ → a, Ɇ → e). Les pseudos qui commencent par la saisie sont proposés en premier, puis les actifs avant les anciens. Clavier : flèches, Entrée, Échap. Choisir un membre ouvre son historique : dates de passage comme conducteur et comme VIP, et ses prochains tours.
+- `trackChanges()` compare les 60 prochains jours avant et après une action (dans les 8 s suivant un clic). Les différences alimentent le message, l'affiche des changements et les calendriers à renvoyer.
+- **Recherche de membre** : autocomplétion sur actifs et anciens (casse, accents et quelques caractères spéciaux ignorés), ouvre l'historique.
+- **Fiche membre** : rang (menu R1–R5), compteurs conducteur / VIP / « pas venu », boutons alignés ↑ ↓ Historique, Exclure des tours (ou Remettre dans les tours), Retirer.
+- **Fenêtre Remplacer d'un jour** : échange de tours, remplacement simple, **retirer du tour sans le replanifier** (`skip`), **signaler « pas venu »** (`noshow`, jours passés). Chaque entrée s'annule.
+- **Historique** : passages, prochains tours, nombre de « pas venu » et de tours perdus avec leurs dates.
 
 ## 6. Diffusion
 
 | Sortie | Fonction | Détail |
 |---|---|---|
-| Message du jour / de la semaine | `msgDay`, `msgWeek` | Texte brut avec les horaires. |
-| Vignette / affiches | `drawPoster(type)` | Canvas 1080 px de large, exporté en PNG. Types : `vig` (carré 1080×1080), `day`, `week`, `cycle`, `chg`. |
-| Calendriers | `ics(membre?)` | iCalendar, un événement par train avec rappel `VALARM`. Version alliance (30 jours) ou version d'un seul membre. |
-| CSV | — | Planning et membres, séparateur `;`, BOM UTF-8 pour Excel, protection contre l'injection de formules. |
+| Message du jour / de la semaine | `msgDay`, `msgWeek` | Texte, dans la langue des messages. |
+| Vignette du jour | `drawPoster('vig')` | Carré 1080 × 1080. Bouton du bandeau : album (Android) ou presse-papiers. |
+| Vignette de la semaine | `drawPoster('week')` | 7 jours en une image, bouton du bandeau. Remplace le message texte, trop long pour le chat du jeu. |
+| Affiches | `drawPoster(type)` | `day`, `week`, `cycle`, `chg` ; 1080 px de large, PNG. |
+| Calendriers | `ics(membre?)` | Alliance (30 jours) ou un membre ; rappel `VALARM`. |
+| CSV | — | Planning et membres, `;`, BOM UTF-8, protection contre l'injection de formules. |
 
 ## 7. Thèmes
 
-- **Affiches** : objets `THEMES` (`bg`, `panel`, `ink`, `mut`, `a1` conducteur, `a2` VIP, `title`, `tag`, `motif`). Motifs dessinés au canvas : `snow`, `stars`, `dots`, `stripes`, `confetti`, `notes`, `eggs`, `circles`, `sun`, `moon`.
-- **Appli** : attribut `data-season` sur `<html>` qui redéfinit les variables CSS, plus un décor SVG en fond du bandeau (`deco()`).
-- **Saisons** (`seasonOf(date)`), par ordre de priorité : Pâques (du dimanche des Rameaux au lundi de Pâques, calculé par l'algorithme de Meeus/Butcher), Chandeleur, Fête de la musique, Halloween, Noël, Nouvel an, Été. En dehors de ces périodes : thème « Gare ».
-- **Thème personnalisé** (version Claude uniquement) : Claude renvoie un JSON de couleurs, de titre et de motif, validé par `okTheme()`.
+- **Affiches** : `THEMES` (couleurs, sous-titre, motif) ; motifs dessinés au canvas. **Thème personnalisé** : couleurs, titre, sous-titre, motif, ou couleurs tirées du logo ; génération par Claude dans la version Claude.
+- **Appli** : `data-season` sur `<html>` + décor SVG du bandeau + animations (désactivables).
+- **Saisons** (`seasonOf`) : Pâques (calculé), Chandeleur, Fête de la musique, Halloween, Noël, Nouvel an, Été ; sinon Cyber néon.
 
-## 8. Enveloppe Android
+## 8. Icône et logos
+
+- **Icône de l'appli, fixe** : le logo Railly (locomotive entre deux flèches, acier `#1a1f25` sur jaune `#ffcc1a`). Icônes adaptatives et monochrome Android, icône de notification, icônes du site ; sources dans `design/logo/`.
+- **Logo de l'alliance, dans l'appli seulement** (bandeau, onglet, affiches) : logos prêts à l'emploi `LOGOS` (`rotation` par défaut, `signal`, `mono`, `ecusson`, `couronne`), `tag` (lettres de l'alliance, dessiné au canvas), `nmsl` (seulement pour l'alliance NMSL, logo par défaut chez elle), ou image importée (`cfg.logo`, prioritaire). Fonctions `curPick`, `pickSrc`, `logoSrc`, `drawPicker`.
+
+## 9. Import par captures d'écran
+
+Onglet Membres, champ « captures d'écran » (12 images max) :
+
+1. Chargement à la demande de Tesseract.js 5.1.1 depuis jsDelivr (environ 5 Mo au premier usage, ensuite en cache).
+2. `ocrPrep` : agrandissement, niveaux de gris, inversion si fond sombre, contraste.
+3. `ocrNames` : les lignes « R1 » à « R5 » fixent le rang des lignes suivantes ; les lignes d'interface (en ligne, puissance, compteurs, heures) et les nombres sont écartés.
+4. Les pseudos (avec `;R4` quand le rang est connu) sont ajoutés au champ de texte, sans doublon, pour vérification avant « Prévisualiser ».
+
+**Limites affichées à l'utilisateur :** caractères spéciaux mal lus ; le R5, affiché à part en haut dans le jeu, souvent absent. Contrôle obligatoire, puis vérification dans l'onglet Membres.
+
+## 10. Langues
+
+- **Appli** : français (source), anglais, espagnol, allemand, italien, portugais (brésilien). Langue de l'appli = choix dans Réglages › Langue, sinon langue du téléphone, sinon anglais. Langue des messages séparée (`cfg.msgLang`).
+- **Mécanisme** : chaque texte français est une clé ; `T(texte)`, `F(texte, {variables})` pour l'interface, `TX(...)` pour les messages et images ; `fr`/`frl` (dates de l'interface) et `frM`/`frlM` (dates des messages). Un `MutationObserver` traduit les textes et attributs affichés ; les blocs avec mise en forme simple sont traduits en entier.
+- **Fichiers** : `i18n/<langue>.json` ; `tools/i18n.py extract | check | build` ; `tools/i18n_dom.py` relève le HTML statique. Procédure détaillée dans le README.
+- **Android** : textes natifs dans `Tr.java` (langue transmise par `setLang`), canal de notification et description du widget dans `res/values-*/strings.xml` (`values` = anglais).
+- **Site** : `tools/site_texts.py`, `tools/site_guides.py` ; pages dans `docs/<langue>/` ; redirection vers la langue du navigateur à la première visite de l'accueil. Pages légales en français uniquement.
+
+## 11. Sauvegarde automatique et « Quoi de neuf »
+
+- **Android** : `autoBackup()` appelle `AndroidBridge.saveBackup(json, date)` une fois par semaine ; fichier `Téléchargements/Railly/Railly-sauvegarde-AAAA-MM-JJ.json`, les 4 plus récents sont gardés (seuls ceux créés par l'installation en cours peuvent être supprimés).
+- **iPhone, ordinateur** : rappel hebdomadaire « Pense à sauvegarder » (report de 3 jours possible). État affiché dans Réglages › Sécurité des données.
+- **Quoi de neuf** : encadré au lancement quand `NEWS.id` change (jamais pour une nouvelle installation sans membres), lien vers la page Nouveautés dans la langue de l'appli.
+
+## 12. Enveloppe Android
 
 | Classe | Rôle |
 |---|---|
-| `MainActivity` | WebView servie par `WebViewAssetLoader` sur `https://appassets.androidplatform.net/assets/www/index.html` (contexte sécurisé : `localStorage` et presse-papiers fonctionnent). Gère le sélecteur de fichiers, le bouton retour, les liens externes et la demande de permission. |
-| `AndroidBridge` | Interface JavaScript (voir le tableau du README). |
-| `ReminderScheduler` | Programme les rappels avec `AlarmManager` : alarmes exactes si autorisées, sinon `setAndAllowWhileIdle`. Garde la liste dans `SharedPreferences`. |
-| `ReminderReceiver` | Affiche la notification sur le canal `trains`. |
-| `BootReceiver` | Reprogramme les rappels après un redémarrage ou une mise à jour. |
-| `NotificationHelper` | Crée le canal de notification. |
+| `MainActivity` | WebView servie par `WebViewAssetLoader`. Sélecteur de fichiers : images (`image/*`) ou CSV/JSON selon le champ, sélection multiple. Bouton retour, liens externes, permission de notification. |
+| `AndroidBridge` | Pont JavaScript : fichiers, images, partage, rappels, canal, version, `saveBackup`, `setWidget`, `setLang`. |
+| `WebUpdater` | Télécharge la page du canal choisi au lancement (§14). |
+| `ReminderScheduler`, `ReminderReceiver`, `BootReceiver`, `NotificationHelper` | Rappels des 14 prochains jours via `AlarmManager`, reprogrammés après redémarrage. |
+| `TrainsWidget` | Widget « trains du jour » : affiche les 7 jours transmis par `pushWidget()` ; mise à jour quand l'appli s'ouvre et une fois par jour à 00 h 01 (alarme non exacte, aucun service en fond). |
+| `Tr` | Traductions des toasts. |
 
-**Flux des rappels :** à chaque rendu, la page calcule les rappels des 14 prochains jours (`pushReminders()`). Si la liste a changé, elle appelle `AndroidBridge.scheduleReminders(json)`, qui annule les anciens rappels et programme les nouveaux.
+Compilation : `applicationId fr.nmsl.trains`, minSdk 24, targetSdk 35, Java 17, AGP 8.7.3, Gradle 8.9. `versionCode` = 100 + numéro de build GitHub.
 
-Paramètres de compilation : `applicationId fr.nmsl.trains`, minSdk 24, targetSdk 35, Java 17, AGP 8.7.3, Gradle 8.9.
+## 13. Signature et compilation
 
-## 9. Sécurité
+- **Clé privée** hors du dépôt : secrets GitHub `RAILLY_KEYSTORE` (base64) et `RAILLY_KEY_PASSWORD` ; sur PC, `android/keystore.properties` (ignoré par git). Sans clé, le workflow s'arrête et l'APK en ligne reste inchangé.
+- L'ancienne clé publique `nmsl.keystore` a été retirée le 14/12/2026 : les APK jusqu'au build 8 ont dû être désinstallés une fois (message dédié dans l'appli). Depuis, chaque APK s'installe par-dessus le précédent.
+- **Workflow** `.github/workflows/apk.yml` : compile à chaque modification de `android/`, publie la release `apk`. Ne pas forcer `--refresh-dependencies` : Maven Central limite les téléchargements (erreur 429).
+- **Garder une copie de la clé et du mot de passe** : sans eux, plus aucune mise à jour ne s'installe par-dessus.
 
-- Aucun identifiant ni connexion au jeu.
-- Toute donnée affichée passe par `textContent` ou est échappée (`esc()`) : pas d'injection HTML via un pseudo.
-- Les imports (CSV, JSON) sont limités en taille et en nombre de lignes, et chaque champ est nettoyé (caractères de contrôle, longueur).
-- Version Claude : base réservée au propriétaire, même si le lien circule.
-- Version Android : données uniquement dans le stockage privé de l'appli. Seuls les fichiers que tu exportes vont dans Téléchargements.
-
-## 10. Faire évoluer la page
-
-1. Modifier `index.html` (ou demander à Claude de le faire dans la conversation).
-2. Le copier dans `app/src/main/assets/www/`.
-3. Augmenter `versionCode` dans `app/build.gradle`, recompiler, puis réinstaller par-dessus. Les données sont conservées.
-
-Pour tester un changement du moteur, on peut extraire `simulate` dans Node et comparer avec un planning de référence : c'est ainsi qu'on a vérifié que les 41 jours du planning du 09/12/2026 au 18/01/2027 étaient identiques.
-
-## 11. Mises à jour sans PC
-
-- **La page** : au lancement, `WebUpdater` télécharge `web/index.html` depuis le dépôt GitHub `Scorpion9582/trains-nmsl` (branche `main`). Le fichier est vérifié : début `<!DOCTYPE html>`, titre « Trains NMSL », présence du pont Android, fin `</html>`, taille entre 20 Ko et 4 Mo. S'il est valide et différent, il est enregistré dans le stockage privé de l'appli et servi à la même adresse (`/assets/www/index.html`), donc les données sont conservées. Si l'appli vient d'être lancée, la page est rechargée tout de suite ; sinon la mise à jour s'applique au lancement suivant. Sans réseau, la dernière version reste utilisée.
-- **L'APK** : le workflow GitHub Actions `.github/workflows/apk.yml` compile l'APK à chaque modification de `android/` et le publie dans la release `apk`. Lien permanent : `https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk`. Numéro de version : 100 + numéro de build GitHub ; une compilation sur PC donne 3.
-- **Signature** : PC et GitHub signent avec la même clé (`android/nmsl.keystore`), donc chaque APK s'installe par-dessus le précédent sans perdre les données. La clé est dans le dépôt public : n'installe des APK que depuis le lien ci-dessus.
-
-## 12. Canaux bêta et stable
+## 14. Canaux bêta et stable
 
 | Fichier | Rôle |
 |---|---|
-| `src/app.html` | Source de travail de l'appli (version la plus récente). |
-| `web/beta/index.html`, `docs/beta/index.html` | Canal **bêta** : nouveautés à tester. |
-| `web/index.html`, `docs/app/index.html` | Canal **stable** : version diffusée à tous. |
+| `src/app.html` | Source de travail. |
+| `web/beta/index.html`, `docs/beta/index.html` | Bêta. |
+| `web/index.html`, `docs/app/index.html` | Stable. |
 
-- `python3 tools/publish.py beta` publie `src/app.html` en bêta.
-- `python3 tools/publish.py stable` diffuse à tous la version bêta validée.
-- Le script vérifie les repères attendus par les APK (`train-manager-page`, ancien titre en commentaire, pont Android) et fixe la constante `CHANNEL` de la page (badge « BÊTA » en bêta).
-- **APK** : *Réglages → Notifications → Canal de mise à jour*. L'appli télécharge alors `web/beta/index.html` au lieu de `web/index.html`. Les données sont partagées entre les deux canaux (même adresse interne), ce qui permet de tester avec ses vraies données.
-- **Web** : `…/app/` pour la version stable, `…/beta/` pour la bêta. Attention : sur le web, ces deux adresses ont des stockages séparés.
+`python3 tools/publish.py beta` puis, après validation, `python3 tools/publish.py stable`. Dans l'APK : Réglages › Notifications › Canal de mise à jour (stable par défaut). Au lancement, `WebUpdater` télécharge la page du canal depuis GitHub ; sans réseau, la dernière version reste utilisée.
 
-## 13. Site (GitHub Pages, dossier `docs/`)
+## 15. Sécurité et droits
 
-- `python3 tools/site.py` génère l'accueil, la politique de confidentialité, les conditions et les mentions légales à partir de `CONFIG` (éditeur, e-mail, lien de soutien).
-- `docs/manifest.webmanifest` et les icônes permettent l'ajout à l'écran d'accueil (iPhone, Android, PC).
-- Dans la page de l'appli, `APPCFG` contient les mêmes informations (contact, soutien, adresse du site) : les deux doivent rester cohérents.
+- Aucun identifiant ni connexion au jeu ; aucune donnée transmise (sauf version Claude, réservée au propriétaire).
+- Affichage par `textContent` ou échappement (`esc()`) ; imports limités et nettoyés.
+- `LICENSE` : tous droits réservés, code publié en lecture seule.
 
-## 14. À propos, soutien, contact
+## 16. À propos, soutien, contact
 
-- *Réglages → À propos* : version, mention « outil non officiel », soutien, contact, liens légaux, copyright.
-- Contact : liens `mailto:` vers `adresse+bug@…`, `adresse+idee@…` ou l'adresse simple, avec un modèle de message et des infos techniques (versions, système, langue, écran, nombre de membres, jamais les pseudos).
-- Rappel de soutien : au plus une fois tous les 30 jours, à partir de la 8e ouverture, avec « Plus tard » et « Ne plus afficher » ; uniquement si un lien de soutien est configuré.
-- Bandeau « nouvelle version de l'appli Android » : comparaison du numéro de build de l'APK installé avec la release `apk` de GitHub.
+- Réglages › À propos : version, mention « outil non officiel », aide (guide, nouveautés), soutien (si `APPCFG.kofi`), contact (`support.railly@gmail.com`, variantes `+bug` / `+idee`, infos techniques sans pseudos), liens légaux.
+- Rappel de soutien : au plus une fois par mois, à partir de la 8e ouverture, seulement si un lien de soutien est configuré (Ko-fi à ajouter dans `APPCFG` et `tools/site.py`).
+- Bandeau « nouvelle version de l'appli Android » : compare le build installé à la release `apk`.
+
+## 17. Faire évoluer
+
+1. Modifier `src/app.html`.
+2. Textes nouveaux : `tools/i18n.py extract`, compléter `i18n/*.json`, `tools/i18n.py check`, `tools/i18n.py build`.
+3. Tester (navigateur, puis téléphone en bêta).
+4. `tools/publish.py beta`, valider, `tools/publish.py stable`.
+5. Site : `tools/site.py` ; nouveautés dans `CHANGES` (site.py et site_texts.py) et `NEWS` (appli).
