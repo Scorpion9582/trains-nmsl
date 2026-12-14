@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "T" jaune posé sur des rails, dans la zone sûre 66x66 -->
+<!-- Railly : locomotive dans deux flèches de rotation, dans la zone sûre 66x66 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFCC1A" android:pathData="M33,30h42v10h-16v28h-10v-28h-16z" />
-    <path android:fillColor="#FFCC1A" android:pathData="M30,72h48v4h-48z" />
-    <path android:fillColor="#FFCC1A" android:pathData="M30,80h48v4h-48z" />
-    <path android:fillColor="#FFCC1A" android:pathData="M36,70h4v16h-4zM52,70h4v16h-4zM68,70h4v16h-4z" />
+    <group android:scaleX="0.17391" android:scaleY="0.17391" android:translateX="9.4783" android:translateY="9.4783">
+        <path android:strokeColor="#FF1A1F25" android:strokeWidth="36" android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M96.3 197.9 A170 170 0 0 1 382.3 142.2 M415.7 314.1 A170 170 0 0 1 129.7 369.8" />
+        <path android:fillColor="#FF1A1F25" android:strokeColor="#FF1A1F25" android:strokeWidth="8" android:strokeLineJoin="round"
+            android:pathData="M413.5 114.1 L421.1 185.4 L351.1 170.4 Z M98.5 397.9 L90.9 326.6 L160.9 341.6 Z" />
+        <path android:fillColor="#FF1A1F25" android:fillType="evenOdd"
+            android:pathData="M216,160h80a30,30 0 0 1 30,30v120a30,30 0 0 1 -30,30h-80a30,30 0 0 1 -30,-30v-120a30,30 0 0 1 30,-30zM218,182h76a12,12 0 0 1 12,12v34a12,12 0 0 1 -12,12h-76a12,12 0 0 1 -12,-12v-34a12,12 0 0 1 12,-12zM206,306a12,12 0 1 0 24,0a12,12 0 1 0 -24,0zM282,306a12,12 0 1 0 24,0a12,12 0 1 0 -24,0z" />
+    </group>
 </vector>

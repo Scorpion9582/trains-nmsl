@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Railly : icône de notification (silhouette blanche) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M5,3h14v3.5h-5.25v9.5h-3.5v-9.5h-5.25z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M3,18h18v1.5h-18zM3,20.5h18v1.5h-18z" />
+    <group android:scaleX="0.05978" android:scaleY="0.05978" android:translateX="-3.3043" android:translateY="-3.3043">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="36" android:strokeLineCap="round" android:fillColor="#00000000"
+            android:pathData="M96.3 197.9 A170 170 0 0 1 382.3 142.2 M415.7 314.1 A170 170 0 0 1 129.7 369.8" />
+        <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="8" android:strokeLineJoin="round"
+            android:pathData="M413.5 114.1 L421.1 185.4 L351.1 170.4 Z M98.5 397.9 L90.9 326.6 L160.9 341.6 Z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M216,160h80a30,30 0 0 1 30,30v120a30,30 0 0 1 -30,30h-80a30,30 0 0 1 -30,-30v-120a30,30 0 0 1 30,-30zM218,182h76a12,12 0 0 1 12,12v34a12,12 0 0 1 -12,12h-76a12,12 0 0 1 -12,-12v-34a12,12 0 0 1 12,-12zM206,306a12,12 0 1 0 24,0a12,12 0 1 0 -24,0zM282,306a12,12 0 1 0 24,0a12,12 0 1 0 -24,0z" />
+    </group>
 </vector>
