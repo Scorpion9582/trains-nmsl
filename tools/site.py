@@ -270,6 +270,7 @@ def mentions(c):
 # Nouveautés : la plus récente en premier. Ajouter une entrée à chaque mise à jour diffusée en stable.
 CHANGES = [
     ("14 décembre 2026", [
+        "Tour non effectué (par exemple un VIP non mis à temps) : la place reste vide et le membre retrouve son tour après les 7 prochains jours, sans changer le planning déjà annoncé (bouton Remplacer).",
         "Vignette de la semaine : les 7 prochains jours sur une seule image, en un clic depuis le bandeau.",
         "Règles de rotation : réserve le rôle de conducteur ou de VIP à certains rangs (R4 et R5 par exemple), dans Réglages.",
         "Un membre peut être exclu des tours sans quitter la liste, perdre un tour sans être replanifié, ou être signalé « pas venu ».",
@@ -371,6 +372,7 @@ def guide(c):
 <li><strong>Rangs et règles</strong> : règle le rang de chaque membre (R1 à R5) dans l'onglet <kbd>Membres</kbd>, puis <kbd>Réglages</kbd> → <em>Règles de rotation</em> pour réserver le rôle de conducteur et/ou de VIP à certains rangs (par exemple R4 et R5).</li>
 <li><strong>Exclure des tours</strong> : le membre reste dans la liste mais n'est plus planifié. <kbd>Remettre dans les tours</kbd> le replace en fin de rotation.</li>
 <li><strong>Tour perdu</strong> : sur un jour, <kbd>Remplacer</kbd> → <em>Retirer du tour, sans le replanifier</em>. Son tour compte comme fait, le suivant prend la place.</li>
+<li><strong>Tour non effectué</strong> : si un membre n'a pas pu faire son tour sans que ce soit de sa faute (VIP non mis à temps, par exemple), <kbd>Remplacer</kbd> → <em>Tour non effectué, à redonner plus tard</em>. La place reste vide ce jour-là, et il retrouve un tour au même rôle après les 7 prochains jours : le planning et la vignette déjà annoncés ne changent pas.</li>
 <li><strong>Pas venu</strong> : sur un jour passé, <kbd>Remplacer</kbd> → <em>Signaler : n'est pas venu</em>. Le compteur apparaît dans la liste des membres et l'historique.</li>
 <li><strong>Import par captures d'écran</strong> : onglet <kbd>Membres</kbd> → choisis des captures de la liste des membres du jeu. Les pseudos (et rangs) sont lus puis ajoutés au champ de texte : vérifie-les toujours, le R5 affiché à part en haut du jeu n'est souvent pas lu.</li>
 <li><strong>Widget Android</strong> : appui long sur l'écran d'accueil → <em>Widgets</em> → Railly. Il affiche les trains du jour, se met à jour une fois par jour et quand tu ouvres l'appli : il ne consomme quasiment pas de batterie.</li>

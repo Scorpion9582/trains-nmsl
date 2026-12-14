@@ -49,6 +49,7 @@ S = {
 | `subs` sans `kind` | Remplacement (échange de tours : deux entrées liées par `pair` ; remplacement simple : une entrée). |
 | `subs` `kind: 'skip'` | Tour perdu : `mid` est retiré du tour du jour `d`, sans être replanifié. |
 | `subs` `kind: 'noshow'` | « Pas venu » : signalement seul, sans effet sur le planning. |
+| `subs` `kind: 'defer'`, `at` | « Tour non effectué » : la place est vide ce jour-là (`p[i]=''`) mais le tour compte comme fait (`o` mangé normalement). À partir de `at` (= max(lendemain, aujourd'hui + 7), fixé à l'enregistrement), le membre est pris en priorité au même rôle (`bon` dans `take`), sans être retiré de sa file (`BI` : pas d'`eat`). Sur un jour figé, sa présence au bon rôle consomme le tour redonné. |
 
 Seuls les jours figés ou modifiés sont stockés ; tous les autres sont recalculés à la demande. La langue de l'appli (`railly-lang`), l'état de la sauvegarde automatique (`railly-autobak`), le « Quoi de neuf » vu (`railly-news`) et le rappel de soutien (`railly-support`) sont des préférences de l'appareil, en `localStorage`, hors de `S`.
 
@@ -94,7 +95,7 @@ Au plus une fois par mois, quand l'historique dépasse `cfg.keep` : l'état des 
 - `trackChanges()` compare les 60 prochains jours avant et après une action (dans les 8 s suivant un clic). Les différences alimentent le message, l'affiche des changements et les calendriers à renvoyer.
 - **Recherche de membre** : autocomplétion sur actifs et anciens (casse, accents et quelques caractères spéciaux ignorés), ouvre l'historique.
 - **Fiche membre** : rang (menu R1–R5), compteurs conducteur / VIP / « pas venu », boutons alignés ↑ ↓ Historique, Exclure des tours (ou Remettre dans les tours), Retirer.
-- **Fenêtre Remplacer d'un jour** : échange de tours, remplacement simple, **retirer du tour sans le replanifier** (`skip`), **signaler « pas venu »** (`noshow`, jours passés). Chaque entrée s'annule.
+- **Fenêtre Remplacer d'un jour** : échange de tours, remplacement simple, **retirer du tour sans le replanifier** (`skip`), **signaler « pas venu »** (`noshow`, jours passés), **tour non effectué, à redonner plus tard** (`defer`). Chaque entrée s'annule.
 - **Historique** : passages, prochains tours, nombre de « pas venu » et de tours perdus avec leurs dates.
 
 ## 6. Diffusion

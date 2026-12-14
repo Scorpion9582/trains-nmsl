@@ -448,5 +448,11 @@
  "Œufs": "Ovos",
  "— choisir —": "— escolher —",
  "← Période précédente": "← Período anterior",
- "(page en anglais)": "(página em inglês)"
+ "(page en anglais)": "(página em inglês)",
+ "Tour non effectué, à redonner plus tard": "Turno não realizado, devolver mais tarde",
+ "La place reste vide ce jour-là. Le membre retrouve un tour au même rôle après les 7 prochains jours : le planning et la vignette déjà annoncés ne changent pas.": "O lugar fica vazio nesse dia. O membro recupera um turno na mesma função depois dos próximos 7 dias: o planejamento e o cartão já anunciados não mudam.",
+ "{a} : tour à redonner": "{a}: turno a devolver",
+ "{a} : tour redonné": "{a}: turno devolvido",
+ "{a} retrouvera son tour à partir du {d}.": "{a} recuperará seu turno a partir de {d}.",
+ "Tour non effectué (par exemple un VIP non mis à temps) : la place reste vide et le membre retrouve son tour après les 7 prochains jours, sans changer le planning déjà annoncé (bouton Remplacer).": "Turno não realizado (por exemplo, um VIP não definido a tempo): o lugar fica vazio e o membro recupera seu turno depois dos próximos 7 dias, sem mudar o planejamento já anunciado (botão Substituir)."
 }

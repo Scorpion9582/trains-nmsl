@@ -448,5 +448,11 @@
  "Œufs": "Uova",
  "— choisir —": "— scegli —",
  "← Période précédente": "← Periodo precedente",
- "(page en anglais)": "(pagina in inglese)"
+ "(page en anglais)": "(pagina in inglese)",
+ "Tour non effectué, à redonner plus tard": "Turno non svolto, da restituire più tardi",
+ "La place reste vide ce jour-là. Le membre retrouve un tour au même rôle après les 7 prochains jours : le planning et la vignette déjà annoncés ne changent pas.": "Il posto resta vuoto quel giorno. Il membro riavrà un turno nello stesso ruolo dopo i prossimi 7 giorni: il programma e la scheda già annunciati non cambiano.",
+ "{a} : tour à redonner": "{a}: turno da restituire",
+ "{a} : tour redonné": "{a}: turno restituito",
+ "{a} retrouvera son tour à partir du {d}.": "{a} riavrà il suo turno a partire dal {d}.",
+ "Tour non effectué (par exemple un VIP non mis à temps) : la place reste vide et le membre retrouve son tour après les 7 prochains jours, sans changer le planning déjà annoncé (bouton Remplacer).": "Turno non svolto (per esempio un VIP non assegnato in tempo): il posto resta vuoto e il membro riavrà il suo turno dopo i prossimi 7 giorni, senza cambiare il programma già annunciato (pulsante Sostituisci)."
 }

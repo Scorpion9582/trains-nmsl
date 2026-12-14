@@ -448,5 +448,11 @@
  "Œufs": "Eggs",
  "— choisir —": "— choose —",
  "← Période précédente": "← Previous period",
- "(page en anglais)": "(page in English)"
+ "(page en anglais)": "(page in English)",
+ "Tour non effectué, à redonner plus tard": "Turn not done, give it back later",
+ "La place reste vide ce jour-là. Le membre retrouve un tour au même rôle après les 7 prochains jours : le planning et la vignette déjà annoncés ne changent pas.": "The spot stays empty that day. The member gets a turn back in the same role after the next 7 days: the schedule and card already announced don't change.",
+ "{a} : tour à redonner": "{a}: turn to give back",
+ "{a} : tour redonné": "{a}: turn given back",
+ "{a} retrouvera son tour à partir du {d}.": "{a} will get their turn back from {d}.",
+ "Tour non effectué (par exemple un VIP non mis à temps) : la place reste vide et le membre retrouve son tour après les 7 prochains jours, sans changer le planning déjà annoncé (bouton Remplacer).": "Turn not done (for example a VIP not set in time): the spot stays empty and the member gets their turn back after the next 7 days, without changing the schedule already announced (Replace button)."
 }

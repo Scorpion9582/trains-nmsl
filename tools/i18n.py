@@ -53,7 +53,7 @@ def call_keys(js):
     return keys
 
 
-EXTRA = ["conducteur", "actif", "figé", "modifié", "Membre", "Thème", "Du", "Au", "Actif", "Motif", "(page en anglais)"]
+EXTRA = ["conducteur", "actif", "figé", "modifié", "Membre", "Thème", "Du", "Au", "Actif", "Motif", "(page en anglais)", "Tour non effectué, à redonner plus tard", "La place reste vide ce jour-là. Le membre retrouve un tour au même rôle après les 7 prochains jours : le planning et la vignette déjà annoncés ne changent pas."]
 
 
 def code_keys(s):

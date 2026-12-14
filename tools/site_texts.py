@@ -38,6 +38,7 @@ UI = {
 CHANGES = {
     "en": [
         ("December 14, 2026", [
+            "Turn not done (for example a VIP not set in time): the spot stays empty and the member gets their turn back after the next 7 days, without changing the schedule already announced (Replace button).",
             "Week card: the next 7 days on a single image, in one tap from the header.",
             "Rotation rules: restrict the conductor or VIP role to some ranks (R4 and R5 for example), in Settings.",
             "A member can be excluded from turns without leaving the list, lose a turn without being rescheduled, or be reported as a no-show.",
@@ -67,6 +68,7 @@ CHANGES = {
     ],
     "es": [
         ("14 de diciembre de 2026", [
+            "Turno no realizado (por ejemplo, un VIP no asignado a tiempo): el puesto queda vacío y el miembro recupera su turno después de los 7 próximos días, sin cambiar el planning ya anunciado (botón Sustituir).",
             "Tarjeta de la semana: los próximos 7 días en una sola imagen, con un toque desde la cabecera.",
             "Reglas de rotación: reserva el rol de conductor o de VIP a algunos rangos (R4 y R5 por ejemplo), en Ajustes.",
             "Un miembro puede excluirse de los turnos sin salir de la lista, perder un turno sin reprogramarse, o señalarse como «no se presentó».",
@@ -96,6 +98,7 @@ CHANGES = {
     ],
     "de": [
         ("14. Dezember 2026", [
+            "Runde nicht gemacht (zum Beispiel ein VIP, der nicht rechtzeitig gesetzt wurde): Der Platz bleibt leer und das Mitglied bekommt seine Runde nach den nächsten 7 Tagen zurück, ohne den bereits angekündigten Plan zu ändern (Schaltfläche Vertreten).",
             "Wochen-Bildkarte: die nächsten 7 Tage auf einem Bild, mit einem Tippen im Kopfbereich.",
             "Rotationsregeln: beschränke die Rolle Zugführer oder VIP auf bestimmte Ränge (zum Beispiel R4 und R5), in den Einstellungen.",
             "Ein Mitglied kann von Einsätzen ausgeschlossen werden, ohne die Liste zu verlassen, einen Einsatz ohne Neuplanung verlieren oder als „nicht erschienen“ gemeldet werden.",
@@ -125,6 +128,7 @@ CHANGES = {
     ],
     "it": [
         ("14 dicembre 2026", [
+            "Turno non svolto (per esempio un VIP non assegnato in tempo): il posto resta vuoto e il membro riavrà il suo turno dopo i prossimi 7 giorni, senza cambiare il programma già annunciato (pulsante Sostituisci).",
             "Scheda della settimana: i prossimi 7 giorni in una sola immagine, con un tocco dall'intestazione.",
             "Regole di rotazione: riserva il ruolo di conducente o di VIP ad alcuni ranghi (R4 e R5 per esempio), in Impostazioni.",
             "Un membro può essere escluso dai turni senza lasciare la lista, perdere un turno senza essere riprogrammato, o essere segnalato «non si è presentato».",
@@ -154,6 +158,7 @@ CHANGES = {
     ],
     "pt": [
         ("14 de dezembro de 2026", [
+            "Turno não realizado (por exemplo, um VIP não definido a tempo): o lugar fica vazio e o membro recupera seu turno depois dos próximos 7 dias, sem mudar o planejamento já anunciado (botão Substituir).",
             "Cartão da semana: os próximos 7 dias em uma só imagem, com um toque no cabeçalho.",
             "Regras de rodízio: reserve o papel de condutor ou de VIP a alguns cargos (R4 e R5, por exemplo), em Configurações.",
             "Um membro pode ser excluído dos turnos sem sair da lista, perder um turno sem ser reagendado ou ser informado como «não compareceu».",
