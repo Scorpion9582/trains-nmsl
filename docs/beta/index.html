@@ -89,7 +89,7 @@ h2{font-size:32px;margin-bottom:6px}.lead{color:var(--mut);margin:0 0 16px;max-w
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 180px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
 .note{font-size:14px;color:var(--mut)}.msg{font-size:14px;margin-top:8px;min-height:1.4em}
-.prog{display:grid;gap:8px;margin-bottom:14px}.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sig)}.bar.v i{background:var(--red)}
+.prog{display:grid;gap:8px;margin-bottom:14px}.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sig)}.bar.vbar i{background:var(--red)}
 .board{display:grid;gap:8px}
 .day{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .day.is-today{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig) inset}
@@ -523,7 +523,7 @@ function renderBoard(){
   const to=add(from,N-1),sim=simulate(to),last=simulate(t<st?st:t).pop();
   if(last){const NN=k=>(k==='c'?last.nc:last.nv)??last.n,done=k=>Math.max(0,NN(k)-(k==='c'?last.cLeft:last.vLeft)),pc=k=>NN(k)?Math.round(done(k)/NN(k)*100):0;
     $('#prog').innerHTML=`<div class="note">${esc(F('Cycle conducteurs n°{c} : {d}/{n} passés',{c:last.cyc.c,d:done('c'),n:NN('c')}))}</div><div class="bar"><i style="width:${pc('c')}%"></i></div>
-    <div class="note">${esc(F('Cycle VIP n°{c} : {d}/{n} passés',{c:last.cyc.v,d:done('v'),n:NN('v')}))}</div><div class="bar v"><i style="width:${pc('v')}%"></i></div>`}
+    <div class="note">${esc(F('Cycle VIP n°{c} : {d}/{n} passés',{c:last.cyc.v,d:done('v'),n:NN('v')}))}</div><div class="bar vbar"><i style="width:${pc('v')}%"></i></div>`}
   const opts=sel=>'<option value="">—</option>'+sorted().filter(m=>!m.left).map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.name)}</option>`).join('');
   b.innerHTML=sim.filter(x=>x.d>=from).map(x=>{
     const tag=x.ov?(x.ov.kind==='manual'?'<span class="tag">modifié</span>':'<span class="tag">figé</span>'):'';
@@ -1038,7 +1038,7 @@ const CHANNEL='beta';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'https://ko-fi.com/railly75013',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-14.9';
+const PAGEV='2026-12-15.1';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
