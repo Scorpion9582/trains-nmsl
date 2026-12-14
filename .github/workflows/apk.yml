@@ -45,7 +45,7 @@ jobs:
           RAILLY_KEY_PASSWORD: ${{ secrets.RAILLY_KEY_PASSWORD }}
         run: |
           if [ -z "$RAILLY_KEY_PASSWORD" ]; then echo "::error::Secret RAILLY_KEY_PASSWORD absent."; exit 1; fi
-          gradle -p android assembleDebug --no-daemon
+          gradle -p android assembleDebug --no-daemon --refresh-dependencies
 
       - name: Publier l'APK
         env:
