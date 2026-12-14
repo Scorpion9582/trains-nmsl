@@ -244,6 +244,8 @@ def mentions(c):
 # Nouveautés : la plus récente en premier. Ajouter une entrée à chaque mise à jour diffusée en stable.
 CHANGES = [
     ("14 décembre 2026", [
+        "Sauvegarde automatique chaque semaine : sur Android, dans Téléchargements › Railly (les 4 dernières sont gardées) ; sur iPhone et ordinateur, un rappel. Nécessite le dernier APK.",
+        "Encadré « Quoi de neuf ? » au lancement après une mise à jour.",
         "Nouveau logo Railly : un train jaune entre deux flèches de rotation, pour l'icône de l'appli, le site et les notifications.",
         "Choix du logo de l'alliance dans Réglages → Alliance : cinq logos prêts à l'emploi, un logo avec les lettres de ton alliance, ou ta propre image.",
         "Thème personnalisé pour les affiches : couleurs, titre, sous-titre et motif, ou couleurs reprises de ton logo.",
@@ -347,7 +349,8 @@ def guide(c):
 
 <h2 id="sauvegarde">8. Sauvegarde et passage de relais</h2>
 <ul>
-<li>Tes données restent sur ton appareil. Fais de temps en temps <kbd>Sauvegarde complète (.json)</kbd> dans l'onglet Diffusion.</li>
+<li>Tes données restent sur ton appareil. <strong>Sur Android</strong>, Railly enregistre une sauvegarde automatique chaque semaine dans <em>Téléchargements › Railly</em> et garde les 4 dernières. <strong>Sur iPhone et ordinateur</strong>, un rappel s'affiche chaque semaine : touche <kbd>Sauvegarder maintenant</kbd>.</li>
+<li>Tu peux aussi sauvegarder à tout moment : <kbd>Sauvegarde complète (.json)</kbd> dans l'onglet Diffusion. Pense à copier le fichier ailleurs que sur le téléphone (ordinateur, cloud) de temps en temps.</li>
 <li><strong>Changer de téléphone</strong> : installe Railly sur le nouveau, puis <em>Restaurer une sauvegarde</em> avec ton fichier .json.</li>
 <li><strong>Passer la main à un autre officier</strong> (vacances, départ) : envoie-lui ta sauvegarde, il la restaure chez lui. Au retour, il te renvoie la sienne.</li>
 </ul>

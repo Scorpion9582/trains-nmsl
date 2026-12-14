@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -20,6 +21,8 @@ import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /** Fonctions natives appelées par la page web via window.AndroidBridge. */
 public class AndroidBridge {
@@ -62,6 +65,60 @@ public class AndroidBridge {
             return pi.versionName + " (" + code + ")";
         } catch (Exception e) {
             return "";
+        }
+    }
+
+    /**
+     * Sauvegarde automatique : écrit le JSON dans Téléchargements/Railly sous
+     * « Railly-sauvegarde-AAAA-MM-JJ.json » et ne garde que les 4 plus récentes
+     * créées par l'appli. Silencieux (pas de toast). Renvoie true si l'écriture a réussi.
+     */
+    @JavascriptInterface
+    public boolean saveBackup(String json, String date) {
+        if (json == null || date == null || !date.matches("\\d{4}-\\d{2}-\\d{2}")) return false;
+        String prefix = "Railly-sauvegarde-";
+        String name = prefix + date + ".json";
+        byte[] data = json.getBytes(StandardCharsets.UTF_8);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentResolver cr = activity.getContentResolver();
+                Uri coll = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                String rel = Environment.DIRECTORY_DOWNLOADS + "/Railly/";
+                // supprime une sauvegarde du même jour (créée par l'appli) pour ne pas avoir de doublon
+                try { cr.delete(coll, MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?", new String[]{name, rel}); } catch (Exception ignored) {}
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
+                Uri uri = cr.insert(coll, v);
+                if (uri == null) return false;
+                try (OutputStream os = cr.openOutputStream(uri)) {
+                    if (os == null) return false;
+                    os.write(data);
+                }
+                // ne garde que les 4 plus récentes (seules celles créées par cette installation sont visibles ici)
+                try (Cursor c = cr.query(coll, new String[]{MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                        new String[]{rel, prefix + "%"}, MediaStore.MediaColumns.DISPLAY_NAME + " DESC")) {
+                    int n = 0;
+                    while (c != null && c.moveToNext()) {
+                        if (++n <= 4) continue;
+                        try { cr.delete(android.content.ContentUris.withAppendedId(coll, c.getLong(0)), null, null); } catch (Exception ignored) {}
+                    }
+                }
+            } else {
+                File dir = new File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Railly");
+                if (!dir.exists() && !dir.mkdirs()) return false;
+                try (FileOutputStream os = new FileOutputStream(new File(dir, name))) { os.write(data); }
+                File[] fs = dir.listFiles((d, n) -> n.startsWith(prefix) && n.endsWith(".json"));
+                if (fs != null && fs.length > 4) {
+                    Arrays.sort(fs, (a, b) -> b.getName().compareTo(a.getName()));
+                    for (int i = 4; i < fs.length; i++) fs[i].delete();
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
