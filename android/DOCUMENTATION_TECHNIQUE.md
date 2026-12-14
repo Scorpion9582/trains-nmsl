@@ -77,8 +77,9 @@ Pour chaque jour :
 7. **Choix du jour** : 2 conducteurs pris dans `cQ`, puis 2 VIP dans `vQ`, toujours 4 personnes différentes. S'il manque du monde, on prend dans le cycle suivant du même vivier (`cNext` / `vNext`).
 8. **Jour stocké** (figé ou manuel) : utilisé tel quel.
 9. **Remplacements** : la rotation compte le tour de la personne prévue, l'affichage montre le remplaçant.
+10. **Tour non effectué** (`subs` `defer`) : place vide le jour `d`, tour compté comme fait ; à partir de `at`, le membre passe en priorité au même rôle, sans toucher aux 7 jours déjà annoncés.
 
-Chaque jour renvoyé contient `{ d, p, o, sb, sk, ns, ov, cyc, cLeft, vLeft, n, nc, nv, away }` (`p` affiché, `o` prévu, `sk`/`ns` tours perdus et « pas venu », `nc`/`nv` tailles des viviers). Le tableau porte aussi `state`, l'état des files, pour le point de reprise.
+Chaque jour renvoyé contient `{ d, p, o, sb, sk, ns, df, bn, ov, cyc, cLeft, vLeft, n, nc, nv, away }` (`p` affiché, `o` prévu, `sk`/`ns` tours perdus et « pas venu », `df`/`bn` tours non effectués et tours redonnés, `nc`/`nv` tailles des viviers). Le tableau porte aussi `state`, l'état des files, pour le point de reprise.
 
 **Historique figé :** avant toute modification (membres, ordre, rangs si une règle est active, exclusion, absences, tours perdus, règles, date de début), `freeze()` enregistre comme `frozen` les jours passés non stockés. Le passé ne bouge jamais.
 
@@ -184,7 +185,7 @@ Compilation : `applicationId fr.nmsl.trains`, minSdk 24, targetSdk 35, Java 17, 
 ## 16. À propos, soutien, contact
 
 - Réglages › À propos : version, mention « outil non officiel », aide (guide, nouveautés), soutien (si `APPCFG.kofi`), contact (`support.railly@gmail.com`, variantes `+bug` / `+idee`, infos techniques sans pseudos), liens légaux.
-- Rappel de soutien : au plus une fois par mois, à partir de la 8e ouverture, seulement si un lien de soutien est configuré (Ko-fi à ajouter dans `APPCFG` et `tools/site.py`).
+- Rappel de soutien : au plus une fois par mois, à partir de la 8e ouverture, seulement si un lien de soutien est configuré : Ko-fi `https://ko-fi.com/railly75013` dans `APPCFG.kofi` et `tools/site.py`. La page Ko-fi n'existe qu'en anglais, d'où la mention « (page en anglais) » à côté des boutons.
 - Bandeau « nouvelle version de l'appli Android » : compare le build installé à la release `apk`.
 
 ## 17. Faire évoluer
