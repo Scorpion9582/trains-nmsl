@@ -86,6 +86,8 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
 .board{display:grid;gap:8px}
 .day{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .day.is-today{border-color:var(--sig);box-shadow:0 0 0 2px var(--sig) inset}
+.day.ping{animation:dayping .7s ease-in-out .35s 2}
+@keyframes dayping{50%{box-shadow:0 0 0 2px var(--sig) inset,0 0 0 7px var(--sig)}}
 .day.past{opacity:.62}
 .dt{font:700 22px/1 "Barlow Condensed"}.dt small{display:block;font:600 13px/1.4 Barlow;color:var(--mut)}
 .trs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:6px 14px}
@@ -743,7 +745,12 @@ $('#aadd').addEventListener('click',async()=>{const mid=$('#amem').value,f=$('#a
 $('#atable').addEventListener('click',async e=>{const id=e.target.closest('button')?.dataset.dabs;if(!id)return;await freeze();await delAbs(id);render()});
 
 /* ---------- planning : édition ---------- */
-$('#prev').addEventListener('click',()=>{offset--;renderBoard()});$('#next').addEventListener('click',()=>{offset++;renderBoard()});$('#now').addEventListener('click',()=>{offset=0;renderBoard()});
+$('#prev').addEventListener('click',()=>{offset--;renderBoard()});$('#next').addEventListener('click',()=>{offset++;renderBoard()});$('#now').addEventListener('click',()=>{offset=0;renderBoard();goToday()});
+/* « Aujourd'hui » : défile jusqu'à la ligne du jour (sous la barre d'onglets) et la met en évidence */
+function goToday(){const el=$('#board .day.is-today')||$('#board');if(!el)return;
+  const h=$('nav.tabs')?.offsetHeight||0,calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-h-12),behavior:calm?'auto':'smooth'});
+  if(el.classList.contains('is-today')){el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')}}
 $('#board').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.edit){editing=b.dataset.edit;renderBoard();return}
   if(b.dataset.rep){editing='rep:'+b.dataset.rep;renderBoard();return}
@@ -1031,7 +1038,7 @@ const CHANNEL='stable';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'https://ko-fi.com/railly75013',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-15.1';
+const PAGEV='2026-12-17.1';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
