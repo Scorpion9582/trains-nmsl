@@ -33,7 +33,8 @@
 :root[data-season=noel]{--steel:#7a1020;--sig:#f6d66b;--red:#2a8a57}
 :root[data-season=cyber]{--steel:#0d0d1a;--sig:#fcee0a;--red:#00e5ff;--onred:#06121a}
 :root[data-season=cyber] .top h1{text-shadow:2px 0 #ff2a6d,-2px 0 #00e5ff}
-:root[data-season=nouvelan]{--steel:#111318;--sig:#e8c35a;--red:#7aa6ff;--onred:#14171c}
+:root[data-season=nouvelan]{--steel:#f3e6cf;--sig:#c9a24a;--red:#e98aa6;--onsig:#ffffff;--onred:#ffffff}
+:root[data-season=nouvelan] .top{color:#3b2e2a;background-image:linear-gradient(120deg,#f6ead4 0%,#f9dfe3 55%,#e4ecd8 100%)}:root[data-season=nouvelan] .top h1 b{color:#b8892f}:root[data-season=nouvelan] .top p,:root[data-season=nouvelan] .status,:root[data-season=nouvelan] .empty-t{color:#7a675c}:root[data-season=nouvelan] .tk{background:rgba(255,255,255,.62);border-color:rgba(185,140,80,.35)}:root[data-season=nouvelan] .tk .no::after{border-color:#f3e6cf}:root[data-season=nouvelan] .tk .bd>div:first-child{color:#7a675c!important}:root[data-season=nouvelan] .qa button:not(.pri){color:#3b2e2a;border-color:rgba(59,46,42,.3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -833,7 +834,7 @@ const THEMES={
   musique:{bg:'#2b1650',panel:'#3a2066',ink:'#ffffff',mut:'#d5c6f0',a1:'#ffd23f',a2:'#ff4fa3',title:'',tag:'Fête de la musique',motif:'notes'},
   ete:{bg:'#0b4f6c',panel:'#11607f',ink:'#ffffff',mut:'#bfe3f0',a1:'#ffc83d',a2:'#ff6b4a',title:'',tag:'Planning de l\'été',motif:'sun'},
   halloween:{bg:'#1c1424',panel:'#2a1e36',ink:'#ffffff',mut:'#cbbbd9',a1:'#ff8c1a',a2:'#9b5de5',title:'',tag:'Spécial Halloween',motif:'moon'},
-  nouvelan:{bg:'#111318',panel:'#1d2027',ink:'#ffffff',mut:'#b9bfc8',a1:'#e8c35a',a2:'#7aa6ff',title:'',tag:'Bonne année !',motif:'confetti'},
+  nouvelan:{bg:'#f6ead4',panel:'#fffaf2',ink:'#3b2e2a',mut:'#8a776b',a1:'#c9a24a',a2:'#e98aa6',title:'',tag:'Bonne année !',motif:'confetti'},
   cyber:{bg:'#0b0b16',panel:'#16162b',ink:'#f5f5ff',mut:'#a3a8d6',a1:'#fcee0a',a2:'#00e5ff',title:'',tag:'Planning des trains d\'alliance',motif:'grid'},
   glace:{bg:'#0d2a40',panel:'#15395a',ink:'#eaf6ff',mut:'#a6c8e0',a1:'#7fd6ff',a2:'#ff6b6b',title:'',tag:'Tempête polaire',motif:'snow'}};
 const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
@@ -852,7 +853,7 @@ function motif(c,th,W,H){let s=11;const rnd=()=>(s=s*16807%2147483647)/214748364
   if(th.motif==='stripes'){c.fillStyle=th.a1;c.fillRect(0,0,W,16);c.fillStyle=th.bg;for(let x=-20;x<W;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x+20,0);c.lineTo(x+4,16);c.lineTo(x-16,16);c.fill()}}
   if(th.motif==='snow'){c.fillStyle='#ffffff';for(let i=0;i<70;i++){c.globalAlpha=.12+rnd()*.3;c.beginPath();c.arc(rnd()*W,rnd()*H,1.5+rnd()*4,0,7);c.fill()}}
   if(th.motif==='stars'){c.fillStyle=th.a1;for(let i=0;i<40;i++){c.globalAlpha=.2+rnd()*.5;const x=rnd()*W,y=rnd()*H,r=1+rnd()*2.5;c.fillRect(x-r,y-.6,2*r,1.2);c.fillRect(x-.6,y-r,1.2,2*r)}}
-  if(th.motif==='confetti'){const cols=[th.a1,th.a2,'#ffffff'];for(let i=0;i<70;i++){c.globalAlpha=.35+rnd()*.4;c.fillStyle=cols[i%3];c.save();c.translate(rnd()*W,rnd()*H);c.rotate(rnd()*3);c.fillRect(-6,-3,12,6);c.restore()}}
+  if(th.motif==='confetti'){const cols=lum(th.bg)>.5?[th.a1,th.a2,'#b9dba5','#c9b6e4','#f7e08b']:[th.a1,th.a2,'#ffffff'];for(let i=0;i<70;i++){c.globalAlpha=.35+rnd()*.4;c.fillStyle=cols[i%cols.length];c.save();c.translate(rnd()*W,rnd()*H);c.rotate(rnd()*3);c.fillRect(-6,-3,12,6);c.restore()}}
   if(th.motif==='notes'){c.fillStyle=th.a1;for(let i=0;i<18;i++){c.globalAlpha=.15+rnd()*.3;c.font=`${28+rnd()*40|0}px serif`;c.fillText(i%2?'\u266A':'\u266B',W*.45+rnd()*W*.55,30+rnd()*(H-40))}}
   if(th.motif==='eggs'){const cols=[th.a1,th.a2,'#ffffff'];for(let i=0;i<9;i++){c.globalAlpha=.18+rnd()*.15;c.fillStyle=cols[i%3];c.beginPath();c.ellipse(W*.5+rnd()*W*.5,30+rnd()*(H-60),20+rnd()*14,28+rnd()*16,rnd()-.5,0,7);c.fill()}}
   if(th.motif==='circles'){c.strokeStyle=th.a1;c.fillStyle=th.a1;for(let i=0;i<6;i++){const x=W*.55+rnd()*W*.45,y=rnd()*H,r=40+rnd()*50;c.globalAlpha=.1;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.globalAlpha=.2;c.lineWidth=3;c.beginPath();c.arc(x,y,r*.7,0,7);c.stroke()}}
@@ -962,7 +963,7 @@ $('#ptheme').innerHTML=Object.entries(TNAMES).map(([k,v])=>`<option value="${k}"
 $('#appth').innerHTML=Object.entries(TNAMES).filter(([k])=>!['custom','glace','militaire'].includes(k)).map(([k,v])=>`<option value="${k}">${esc(T(v))}</option>`).join('');
 function deco(k){let z=7;const r=()=>(z=z*16807%2147483647)/2147483647,X=()=>420+r()*580,Y=()=>r()*260;let g='';
   if(k==='noel')for(let i=0;i<45;i++)g+=`<circle cx="${X()|0}" cy="${Y()|0}" r="${(2+r()*4).toFixed(1)}" fill="#fff" opacity="${(.15+r()*.3).toFixed(2)}"/>`;
-  if(k==='nouvelan'){const c=['#e8c35a','#7aa6ff','#fff'];for(let i=0;i<55;i++)g+=`<rect x="${X()|0}" y="${Y()|0}" width="12" height="6" fill="${c[i%3]}" opacity="${(.35+r()*.4).toFixed(2)}" transform="rotate(${r()*180|0} ${X()|0} ${Y()|0})"/>`}
+  if(k==='nouvelan'){const c=['#c9a24a','#f4a6b8','#b9dba5','#c9b6e4'];for(let i=0;i<55;i++)g+=`<rect x="${X()|0}" y="${Y()|0}" width="12" height="6" fill="${c[i%c.length]}" opacity="${(.35+r()*.4).toFixed(2)}" transform="rotate(${r()*180|0} ${X()|0} ${Y()|0})"/>`}
   if(k==='chandeleur')for(let i=0;i<5;i++){const x=X()|0,y=Y()|0,R=40+r()*40|0;g+=`<circle cx="${x}" cy="${y}" r="${R}" fill="#f4c56a" opacity=".12"/><circle cx="${x}" cy="${y}" r="${R*.7|0}" fill="none" stroke="#f4c56a" stroke-width="3" opacity=".22"/>`}
   if(k==='paques'){const c=['#f7d95c','#e98bb5','#ffffff','#9ad8c4'];for(let i=0;i<9;i++)g+=`<ellipse cx="${X()|0}" cy="${Y()|0}" rx="${18+r()*10|0}" ry="${26+r()*12|0}" fill="${c[i%4]}" opacity=".28" transform="rotate(${(r()*40-20)|0})"/>`}
   if(k==='musique')for(let i=0;i<14;i++)g+=`<text x="${X()|0}" y="${Y()|0}" font-size="${28+r()*36|0}" fill="#ffd23f" opacity="${(.2+r()*.3).toFixed(2)}">${i%2?'&#9834;':'&#9835;'}</text>`;
@@ -992,7 +993,7 @@ const rmq=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
 function fxPart(k,W,H,fresh){const r=Math.random,p={x:r()*W,y:fresh?r()*H:(['musique','halloween','ete'].includes(k)?H+20:-20),ph:r()*6.3,rot:r()*6.3,vr:(r()-.5)*.08};
   if(k==='cyber')Object.assign(p,{s:30+r()*70,vy:4+r()*5,vx:0,a:.35+r()*.35,c:['#00e5ff','#ff2a6d','#fcee0a'][r()*3|0],w:r()<.2?2:1});
   if(k==='noel')Object.assign(p,{s:1.2+r()*3,vy:.35+r()*.8,vx:0,a:.5+r()*.4,c:'#ffffff'});
-  if(k==='nouvelan')Object.assign(p,{s:4+r()*4,vy:.8+r()*1.2,vx:(r()-.5)*.6,a:.85,c:['#e8c35a','#7aa6ff','#ffffff','#ff6b8a'][r()*4|0],vr:(r()-.5)*.25});
+  if(k==='nouvelan')Object.assign(p,{s:4+r()*4,vy:.8+r()*1.2,vx:(r()-.5)*.6,a:.9,c:['#d4ad5a','#f4a6b8','#b9dba5','#c9b6e4','#f7e08b','#f6c9a8'][r()*6|0],vr:(r()-.5)*.25});
   if(k==='musique')Object.assign(p,{s:16+r()*14,vy:-(.4+r()*.6),vx:0,a:.55,c:r()<.5?'#ffd23f':'#ff4fa3',g:r()<.5?'♪':'♫'});
   if(k==='paques')Object.assign(p,{s:7+r()*5,vy:.4+r()*.5,vx:0,a:.7,c:['#f7d95c','#e98bb5','#9ad8c4','#ffffff'][r()*4|0]});
   if(k==='chandeleur')Object.assign(p,{s:8+r()*7,vy:.45+r()*.5,vx:0,a:.75,c:'#f4c56a',vr:.06+r()*.06});
@@ -1045,7 +1046,7 @@ const CHANNEL='stable';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'https://ko-fi.com/railly75013',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-17.1';
+const PAGEV='2026-12-28.1';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
@@ -1223,7 +1224,10 @@ $('#rulesave').addEventListener('click',async()=>{const g=k=>[...document.queryS
   if(!c.length||!v.length){flash($('#rulemsg'),T('Coche au moins un rang par rôle.'),1);return}
   await freeze();S.cfg.rules={c:c.length===5?null:c,v:v.length===5?null:v};if(!S.cfg.rules.c&&!S.cfg.rules.v)S.cfg.rules=null;await saveCfg();document.activeElement?.blur?.();flash($('#rulemsg'),T('Règles enregistrées : le planning à venir est recalculé.'));render()});
 /* ---------- démarrage ---------- */
-$('#ddate').value=today();$('#afrom').value=today();
+$('#ddate').value=today();let ddAuto=today();
+$('#ddate').addEventListener('change',()=>{ddAuto=$('#ddate').value===today()?today():''});
+function dayRoll(){const t=today();if(ddAuto&&ddAuto!==t){ddAuto=t;$('#ddate').value=t}curSeason=null;render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayRoll()});addEventListener('focus',dayRoll);setInterval(()=>{if(ddAuto&&ddAuto!==today())dayRoll()},60000);$('#afrom').value=today();
 /* anciennes versions : 20:00 / 21:00 étaient des valeurs par défaut, pas des horaires choisis */
 const oldDefaults=c=>c&&!c.timesFixed&&c.time1==='20:00'&&c.time2==='21:00';
 function startLocal(){if(mode!=='loading')return;mode='local';try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){let mig=oldDefaults(o.cfg);S.cfg={...DEF,...o.cfg};if(mig){S.cfg.time1='';S.cfg.time2='';S.cfg.remind=S.cfg.remind||'18:00'}S.cfg.timesFixed=1;if(!('ally' in (o.cfg||{}))&&(o.members||[]).length){S.cfg.ally='NMSL';mig=true}S.members=o.members||[];S.abs=o.abs||{};S.days=o.days||{};S.subs=o.subs||{};if(mig)saveLocal()}}catch(e){}render()}
