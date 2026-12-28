@@ -1039,7 +1039,7 @@ const CHANNEL='beta';
 /* Réglages de l'éditeur : à compléter */
 const APPCFG={name:'Railly',full:'Railly – Alliance Train Manager',publisher:'Scorpion9582',email:'support.railly@gmail.com',kofi:'https://ko-fi.com/railly75013',form:'',
   site:'https://scorpion9582.github.io/trains-nmsl/',apk:'https://github.com/Scorpion9582/trains-nmsl/releases/latest/download/TrainsNMSL.apk',year:2026};
-const PAGEV='2026-12-28.1';
+const PAGEV='2026-12-28.2';
 function renderChan(){if(!AB?.getChannel||!AB?.setChannel)return;const b=$('#chanbox');if(b.hidden){b.hidden=false;$('#chan').value=AB.getChannel()==='beta'?'beta':'stable'}}
 $('#chan').addEventListener('change',()=>{try{AB.setChannel($('#chan').value)}catch(e){}});
 function renderApk(){renderChan();const el=$('#apkinfo');if(!AB?.appVersion||!el.hidden)return;el.hidden=false;
@@ -1080,8 +1080,11 @@ function pushReminders(){if(!AB?.scheduleReminders)return;const al=Math.max(0,+S
   for(const u of upcoming(14))for(const r of rems(u.d,u.c1,u.v1,u.c2,u.v2))if(r.at>now)L.push({id:u.d+'-'+r.k,at:r.at,title:r.title,body:r.body});
   const j=JSON.stringify(L);if(j!==lastRem){lastRem=j;try{AB.scheduleReminders(j)}catch(e){}}}
 let lastW='';
-function pushWidget(){if(!AB?.setWidget)return;const days=upcoming(7).map(u=>({d:u.d,label:fr(u.d),t1:u.t1,t2:u.t2,c1:u.c1,v1:u.v1,c2:u.c2,v2:u.v2}));
-  const j=JSON.stringify({title:TT(),lc:T('Conducteur'),lv:'VIP',none:T(days.length?'Pas de train prévu aujourd\'hui.':'Pas encore de planning : ouvre Railly pour le créer.'),days});if(j!==lastW){lastW=j;try{AB.setWidget(j)}catch(e){}}}
+/* couleurs du widget : thème des vignettes de chaque jour (saison, thème fixé ou personnalisé) */
+const ctr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function wTheme(d){const t=curTheme(d);return{bg:t.bg,a1:t.a1,on1:on(t.a1),ink:t.ink,mut:t.mut,title:ctr(t.a1,t.bg)>=3?t.a1:t.ink}}
+function pushWidget(){if(!AB?.setWidget)return;const days=upcoming(7).map(u=>({d:u.d,label:fr(u.d),t1:u.t1,t2:u.t2,c1:u.c1,v1:u.v1,c2:u.c2,v2:u.v2,th:wTheme(u.d)}));
+  const j=JSON.stringify({title:TT(),lc:T('Conducteur'),lv:'VIP',none:T(days.length?'Pas de train prévu aujourd\'hui.':'Pas encore de planning : ouvre Railly pour le créer.'),th:wTheme(today()),days});if(j!==lastW){lastW=j;try{AB.setWidget(j)}catch(e){}}}
 let lastUp='',upT=0;
 function publishUpcoming(){if(mode!=='db'||!canEdit)return;clearTimeout(upT);upT=setTimeout(()=>{const days=upcoming(30);const j=JSON.stringify(days);if(j===lastUp)return;lastUp=j;
   put('nmsl/upcoming',{from:today(),days,alarm:+S.cfg.alarm||0,updated:new Date().toISOString()})},3000)}

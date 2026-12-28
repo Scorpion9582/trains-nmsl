@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Fond : forme blanche teintée aux couleurs du thème -->
+    <ImageView
+        android:id="@+id/w_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_shape_bg"
+        android:tint="#FF1A1F25"
+        android:importantForAccessibility="no" />
+
+<LinearLayout
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_bg"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -26,16 +39,29 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp">
+
+        <ImageView
+            android:id="@+id/w_nb1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_shape_no"
+            android:tint="#FFFFCC1A"
+            android:importantForAccessibility="no" />
+
         <TextView
             android:id="@+id/w_n1"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/widget_no"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:gravity="center"
             android:text="1"
             android:textColor="#FF14171C"
             android:textSize="18sp"
             android:textStyle="bold" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -72,16 +98,29 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp">
+
+        <ImageView
+            android:id="@+id/w_nb2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:src="@drawable/widget_shape_no"
+            android:tint="#FFFFCC1A"
+            android:importantForAccessibility="no" />
+
         <TextView
             android:id="@+id/w_n2"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:background="@drawable/widget_no"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:gravity="center"
             android:text="2"
             android:textColor="#FF14171C"
             android:textSize="18sp"
             android:textStyle="bold" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -120,3 +159,4 @@
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>
+</FrameLayout>
